@@ -141,7 +141,7 @@ red ok g1 bare TBD                     gate g1 rc=1 | FAIL g1: found TBD outside
 red ok g5 missing task row             gate g5 rc=1 | FAIL g5: missing red proof for PH3-T1
 red ok g5 baseline not a commit        gate g5 rc=1 | FAIL g5: PH4-T1: baseline deadbee is not a commit
 red ok g5 sub-id baseline not a commit gate g5 rc=1 | FAIL g5: PH7-T5a: baseline deadbee is not a commit
-baseline: 56b9ec095fd792c5ba064c69d0a0ef9cbd3fec99
+baseline: 4b209b64f7bc0a6ea19368b0f5dbedc906826722
 $ echo $?
 0
 ```
