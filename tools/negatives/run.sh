@@ -113,6 +113,11 @@ CARD
     d="$tmp/g1-cols"; export_tree "$d"
     sed -i '' '/^| T5a / s/| S | E-P7-5 |/| S | E-P7-5 | EXTRA |/' "$d/docs/phases/v0-PH-7/card.md"
     expect_red "g1 task row 9 columns" g1 "$d"
+
+    # 行内代码里的 `TBD` 不算待定标记；裸 TBD 仍应红。
+    d="$tmp/g1-tbd"; export_tree "$d"
+    printf '\nTBD pending marker\n' >> "$d/docs/requirements.md"
+    expect_red "g1 bare TBD" g1 "$d"
     ;;
 esac
 
