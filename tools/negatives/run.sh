@@ -103,6 +103,16 @@ case " $want " in
 ## 9. 收口动作
 CARD
     expect_red "g1 version-minor mismatch" g1 "$d"
+
+    # g1 必须覆盖 v0-PH-* 卡：改错版本号应红，而不是因为没扫到而绿。
+    d="$tmp/g1-v0"; export_tree "$d"
+    sed -i '' 's/^- version-minor：7$/- version-minor：8/' "$d/docs/phases/v0-PH-7/card.md"
+    expect_red "g1 v0 card version-minor" g1 "$d"
+
+    # 第 8 列「判据复核」之外再塞一列应红。
+    d="$tmp/g1-cols"; export_tree "$d"
+    sed -i '' '/^| T5a / s/| S | E-P7-5 |/| S | E-P7-5 | EXTRA |/' "$d/docs/phases/v0-PH-7/card.md"
+    expect_red "g1 task row 9 columns" g1 "$d"
     ;;
 esac
 
@@ -136,6 +146,12 @@ case " $want " in
     d="$tmp/g5-base"; git clone -q "$pkg" "$d"
     sed -i '' 's/^| PH4-T1 | e67adc5 |/| PH4-T1 | deadbee |/' "$d/docs/evidence/red-proofs.md"
     expect_red "g5 baseline not a commit" g5 "$d"
+
+    # 子任务号（T5a/T5b）必须被红证解析器识别；坏 baseline 应红。
+    d="$tmp/g5-subid"; git clone -q "$pkg" "$d"
+    printf '| PH7-T5a | deadbee | `bash tools/check.sh g3` | n/a | verify-ph7 | n/a |\n' \
+        >> "$d/docs/evidence/red-proofs.md"
+    expect_red "g5 sub-id baseline not a commit" g5 "$d"
     ;;
 esac
 

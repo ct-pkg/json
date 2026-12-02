@@ -1,6 +1,6 @@
 # Phase 卡片与收口
 
-规范依据：[AGENTS.md](../../AGENTS.md) 生成块 §6.2 / §6.6 / §6.7，细节见 [docs/spec/ai-coding-workflow.md](../spec/ai-coding-workflow.md) 全文副本。本目录只放本仓的实参，不复制规范条文。
+规范依据：[AGENTS.md](../../AGENTS.md) 受控小节；细节见 [methodology/engineering.md](../../methodology/engineering.md)（E.6.2 / E.6.6 / E.6.7）与 [methodology/ai-engineering.md](../../methodology/ai-engineering.md)。本目录只放本仓的实参，不复制规范条文。
 
 ## 编号与命名
 
@@ -30,17 +30,18 @@
 
 ## 任务清单的列
 
-任务清单固定 7 列，缺一即不是任务（6.6 T-1…T-7）：
+任务清单固定 7 列；本仓自 v0-PH-7 起加严，在末尾追加第 8 列「判据复核」，不改变前 7 列顺序。缺前 7 列任一即不是任务（6.6 T-1…T-7）：
 
 | 列 | 内容 |
 | --- | --- |
-| `ID` | `T<m>`，与提交信息里的 task-id 一致（跨卡引用写 `PH<n>-T<m>`） |
+| `ID` | `T<m>` 或 `T<m><a-z>`（子任务，如 `T5a`/`T5b`），与提交信息里的 task-id 一致（跨卡引用写 `PH<n>-T<m>[a-z]?`） |
 | `交付物` | 一个主要交付路径；并列且不同目的即退回重切 |
 | `提交` | 一个提交；先红后绿时写「test 红 + impl」两笔，并注明 T-7 |
 | `回滚` | `git revert` 后哪个门禁或行为回到原状 |
 | `verify` | 可复制执行，收口时贴原始输出；不得借用「整个 phase 门禁绿」 |
 | `effort` | `S` / `M`；`L` 必须再拆，`XL` 不允许 |
 | `覆盖` | 对应 `E-P<n>-*`；一条任务覆盖 ≥2 条即退回重切（T-5） |
+| `判据复核` | 本仓加严列（v0-PH-7 起）：逐条写 `E-P<n>-*` 的原始命令；收口按此列逐条跑并贴原始输出，任务 `verify` 仅作开发自测 |
 
 ## 冻结规则
 

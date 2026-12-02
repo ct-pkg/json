@@ -2,7 +2,7 @@
 #
 # tools/check.sh — ct-json 门禁入口。
 #
-#   bash tools/check.sh g0   规范块、实例化、session-map、包清单、版本落点
+#   bash tools/check.sh g0   受控小节（spec 2.0.0）、session-map、包清单、版本落点
 #   bash tools/check.sh g1   需求编号、无 TBD、phase 卡十项与冻结摘要
 #   bash tools/check.sh g2   设计验收映射（R-* → ACC-*）；未立项时退出 2
 #   bash tools/check.sh g3   构建零警告 + J1 往返用例 + json.expected.out
@@ -11,7 +11,7 @@
 #   bash tools/check.sh g6   issue 台账状态与证据
 #   bash tools/check.sh g7   密钥扫描 + sanitizer
 #   bash tools/check.sh g8   纳管基线后的版本移动、phase 冻结、收口 tag
-#   bash tools/check.sh g9   生成块 pin 与主规范一致
+#   bash tools/check.sh g9   受控小节指纹与 methodology/ 正文一致
 #   bash tools/check.sh all  逐道跑，汇总；任一道退出 1 即整体失败
 #
 # 未实现的检查一律退出 2，打印缺什么；不许假绿。
@@ -22,10 +22,8 @@ set -u
 
 here="$(cd "$(dirname "$0")" && pwd)"
 pkg="$(cd "$here/.." && pwd)"
-SPEC_BIN="${SPEC_BIN:-/Users/samxx/trae-ws/.ai-engineering/bin/sync-agents.sh}"
-SPEC_MASTER="${SPEC_MASTER:-/Users/samxx/trae-ws/.ai-engineering/methodology/ai-coding-workflow.md}"
 CT_BIN="${CT_BIN:-$HOME/.local/bin/ct}"
-CT_STD_DIR="${CT_STD_DIR:-/Users/samxx/trae-ws/ct-lang/lib/std}"
+CT_STD_DIR="${CT_STD_DIR:-}"
 
 gate="${1:-}"
 
@@ -34,7 +32,11 @@ skip() { printf 'SKIP %s: %s\n' "${gate:-check}" "$1" >&2; exit 2; }
 note() { printf 'note %s: %s\n' "${gate:-check}" "$1"; }
 
 ct_build() {
-    CT_STD_DIR="$CT_STD_DIR" "$CT_BIN" build "$@"
+    if [ -n "${CT_STD_DIR:-}" ]; then
+        CT_STD_DIR="$CT_STD_DIR" "$CT_BIN" build "$@"
+    else
+        "$CT_BIN" build "$@"
+    fi
 }
 
 # section <heading> <file>
@@ -78,9 +80,9 @@ check_card() {
         grep -qxF "$h" "$card" || fail "$card: missing card item: $h"
     done
 
-    ph="$(sed -n 's/^- 编号：\(PH-[0-9][0-9]*\)$/\1/p' "$card" | head -n 1)"
-    [ -n "$ph" ] || fail "$card: missing or malformed '- 编号：PH-<n>'"
-    n="${ph#PH-}"
+    ph="$(sed -n 's/^- 编号：\(\(v[0-9][0-9]*-\)\{0,1\}PH-[0-9][0-9]*\)$/\1/p' "$card" | head -n 1)"
+    [ -n "$ph" ] || fail "$card: missing or malformed '- 编号：[v<M>-]PH-<n>'"
+    n="${ph##*PH-}"
     grep -qxF -- "- version-minor：$n" "$card" \
         || fail "$card: version-minor must equal $n (PH-<n>)"
     grep -qE '^- 规范版本：[0-9]+\.[0-9]+\.[0-9]+' "$card" \
@@ -110,13 +112,15 @@ check_card() {
     ' || fail "$card: exit criteria rows invalid"
 
     tasks="$(section '## 4. 任务清单' "$card")"
-    printf '%s\n' "$tasks" | awk -F'|' -v pn="$n" '
-        /^\| T[0-9]+ / {
+    want_cols=7
+    printf '%s\n' "$tasks" | grep -q '判据复核' && want_cols=8
+    printf '%s\n' "$tasks" | awk -F'|' -v pn="$n" -v want="$want_cols" '
+        /^\| *T[0-9]+[a-z]? / {
             n++
             cnt = 0
             for (i = 2; i < NF; i++) if ($i ~ /[^ \t]/) cnt++
-            if (cnt != 7) {
-                printf "task row has %d non-empty columns, need 7: %s\n", cnt, $2 > "/dev/stderr"
+            if (cnt != want) {
+                printf "task row has %d non-empty columns, need %d: %s\n", cnt, want, $2 > "/dev/stderr"
                 bad = 1
             }
             effort = $7; gsub(/^[ \t]+|[ \t]+$/, "", effort)
@@ -159,36 +163,24 @@ texts_outside_block() {
 case "$gate" in
 g0)
     agents="${AGENTS_MD:-$pkg/AGENTS.md}"
-    sm="${SESSION_MAP:-$pkg/docs/session-map.md}"
     ctpkg="${CT_PKG:-$pkg/ct.pkg}"
 
     [ -x "$CT_BIN" ] || fail "ct not found: $CT_BIN"
-    out="$(CT_STD_DIR="$CT_STD_DIR" "$CT_BIN" pkg check "$pkg" 2>&1)" \
-        || { printf '%s\n' "$out" >&2; fail "ct pkg check"; }
+    if [ -n "${CT_STD_DIR:-}" ]; then
+        out="$(CT_STD_DIR="$CT_STD_DIR" "$CT_BIN" pkg check "$pkg" 2>&1)"; rc=$?
+    else
+        out="$("$CT_BIN" pkg check "$pkg" 2>&1)"; rc=$?
+    fi
+    [ -z "$out" ] || printf '%s\n' "$out" >&2
+    [ "$rc" -eq 0 ] || fail "ct pkg check"
 
-    [ -f "$SPEC_BIN" ] || fail "spec tool not found: $SPEC_BIN"
-    bash "$SPEC_BIN" --check "$agents" >/dev/null || fail "sync-agents --check"
-
-    [ -f "$sm" ] || fail "missing docs/session-map.md"
-    for h in '### 0.1 本项目实例化' '### 0.2 话术路由' '### 0.3 偏离项'; do
-        grep -qxF "$h" "$agents" || fail "missing landing section: $h"
-    done
-
-    rows="$(awk '
-        /^### 0\.1 / { inb = 1; next }
-        /^### 0\.2 / { inb = 0 }
-        inb && /^\|/ { n++ }
-        END { print n + 0 }
-    ' "$agents")"
-    [ "$rows" -ge 10 ] || fail "instantiation table has $((rows - 2)) rows, need 8"
-
-    grep -qE '^\| 版本落点 \| .+' "$agents" \
-        || fail "instantiation table: 版本落点 must be non-empty"
+    [ -f "$pkg/docs/session-map.md" ] || fail "missing docs/session-map.md"
+    python3 "$pkg/spec.py" g0 --root "$pkg" || fail "spec.py g0"
 
     pkg_ver="$(sed -n 's/^version *= *\([0-9][0-9.]*\).*$/\1/p' "$ctpkg" | head -n 1)"
     [ -n "$pkg_ver" ] || fail "ct.pkg has no version"
 
-    printf 'ok g0 (block, 8 rows, routing, deviations, session map, pkg check, version %s)\n' "$pkg_ver"
+    printf 'ok g0 (spec 2.0.0 controlled section, version landing, ct pkg check, version %s)\n' "$pkg_ver"
     ;;
 
 g1)
@@ -198,18 +190,18 @@ g1)
     [ "${n_req:-0}" -ge 1 ] || fail "requirements have no R-<group>-<n> ids"
 
     hits="$( { grep -rn 'TBD' "$pkg/docs" "$pkg/issues" 2>/dev/null \
-                   | grep -v 'docs/spec/ai-coding-workflow.md' || true
+                   || true
                 texts_outside_block "$pkg/AGENTS.md" | grep -n 'TBD' || true; } | head -n 5)"
     [ -z "$hits" ] || { printf '%s\n' "$hits" >&2; fail "found TBD outside the generated block"; }
 
     cards=0
-    for card in "$pkg"/docs/phases/PH-*/card.md; do
+    for card in "$pkg"/docs/phases/PH-*/card.md "$pkg"/docs/phases/v0-PH-*/card.md; do
         [ -f "$card" ] || continue
         cards=$((cards + 1))
         check_card "$card"
     done
     if [ "$cards" -eq 0 ]; then
-        note "no phase cards yet (docs/phases/PH-*/card.md)"
+        note "no phase cards yet (docs/phases/{PH-*,v0-PH-*}/card.md)"
     fi
 
     printf 'ok g1 (%d requirement ids, no pending markers, %d phase card(s))\n' "$n_req" "$cards"
@@ -403,10 +395,13 @@ g5)
     : > "$tasklist"
     for card in "$pkg"/docs/phases/PH-*/card.md; do
         [ -f "$card" ] || continue
-        pn="$(sed -n 's/^- 编号：PH-\([0-9][0-9]*\)$/\1/p' "$card" | head -n 1)"
-        [ -n "$pn" ] || continue
+        # 草案卡未派工，不要求红证；与 spec.py 的 is_draft 口径一致。
+        grep -qxF -- '- status: draft' "$card" && continue
+        ph="$(sed -n 's/^- 编号：\(\(v[0-9][0-9]*-\)\{0,1\}PH-[0-9][0-9]*\)$/\1/p' "$card" | head -n 1)"
+        [ -n "$ph" ] || continue
+        pn="${ph##*PH-}"
         awk -F'|' -v pn="$pn" '
-            /^\| T[0-9]+ / {
+            /^\| *T[0-9]+[a-z]? / {
                 id = $2
                 gsub(/[ \t]/, "", id)
                 print "PH" pn "-" id
@@ -426,7 +421,7 @@ g5)
     : > "$rows"
     awk -F'|' '
         function trim(x) { gsub(/^[ \t]+|[ \t]+$/, "", x); return x }
-        /^\| *PH[0-9]+-T[0-9]+ / {
+        /^\| *PH[0-9]+-T[0-9]+[a-z]? / {
             n++
             id = trim($2); base = trim($3); cmd = trim($4); res = trim($5); signer = trim($6)
             if (id in seen) { printf "duplicate red proof: %s\n", id > "/dev/stderr"; bad = 1 }
@@ -481,7 +476,7 @@ g6)
         fi
         [ -n "$status" ] || fail "$f: missing status (front-matter or '- status:')"
         case "$status" in
-            open|fixed|verified|reopened|rejected|deferred|wontfix|superseded) ;;
+            open|fixed|fix_verified|verified|reopened|rejected|deferred|wontfix|superseded) ;;
             *) fail "$f: illegal status '$status' (5.4)" ;;
         esac
 
@@ -600,25 +595,7 @@ g8)
     ;;
 
 g9)
-    agents="${AGENTS_MD:-$pkg/AGENTS.md}"
-    [ -f "$agents" ] || fail "missing $agents"
-    [ -f "$SPEC_MASTER" ] || fail "master spec not found: $SPEC_MASTER"
-
-    head="$(grep -m 1 '^<!-- spec:begin ' "$agents")"
-    [ -n "$head" ] || fail "no spec:begin block"
-    pv="$(printf '%s\n' "$head" | sed -n 's/.*version=\([0-9][0-9.]*\).*/\1/p')"
-    ps="$(printf '%s\n' "$head" | sed -n 's/.*sha256=\([0-9a-f]\{64\}\).*/\1/p')"
-    [ -n "$pv" ] || fail "block has no version"
-    [ -n "$ps" ] || fail "block has no sha256"
-
-    mv="$(sed -n 's/^| spec-version | `\([0-9][0-9.]*\)`.*/\1/p' "$SPEC_MASTER" | head -n 1)"
-    [ -n "$mv" ] || fail "master spec has no spec-version row"
-    ms="$(shasum -a 256 "$SPEC_MASTER" | awk '{print $1}')"
-
-    [ "$pv" = "$mv" ] || fail "spec version drift: block=$pv master=$mv"
-    [ "$ps" = "$ms" ] || fail "spec sha256 drift: block=$ps master=$ms"
-
-    printf 'ok g9 (spec %s @ %s)\n' "$pv" "${ps:0:12}"
+    python3 "$pkg/spec.py" g9 --root "$pkg" || fail "spec.py g9"
     ;;
 
 all)
