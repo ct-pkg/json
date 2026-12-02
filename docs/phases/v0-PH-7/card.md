@@ -1,11 +1,12 @@
-# draft-ph7-ct122 卡：CT v1.2.2 值节点树迁移
+# v0-PH-7 卡：CT v1.2.2 值节点树迁移
 
-- 编号：draft-ph7-ct122
-- phase-id: draft-ph7-ct122
-- phase 目录：`docs/phases/draft-ph7-ct122/`
+- 编号：v0-PH-7
+- phase-id: v0-PH-7
+- phase 目录：`docs/phases/v0-PH-7/`
+- version-minor：7
 - 规范版本：2.0.0
-- 状态：draft
-- status: draft
+- 状态：open
+- status: open
 - criteria-sha256：820cdc56c5b784aba24b7c0575018a4d3218c9f5ce499b86b4456b01a1fce2e7
 - tasks-sha256：feb4ced044d9f2370d591bb1c792a902217ae7cbe253c3c1d611135b96322b6e
 
@@ -13,14 +14,14 @@
 
 | 项 | 值 |
 | --- | --- |
-| 编号 | draft-ph7-ct122（与目录 `docs/phases/draft-ph7-ct122/` 一致；候选正式号 v0-PH-7） |
+| 编号 | v0-PH-7（与目录 `docs/phases/v0-PH-7/` 一致） |
 | 对应 roadmap | [roadmap](../../planning/roadmap.md) 的 v0-PH-7（CT v1.2.2 迁移） |
 | 需求 / issue | R-D-01、R-D-03、R-D-06、R-B-06；JSON-15、JSON-19、JSON-20 |
 | 版本 | 收口时 `ct.pkg#version` 为 `0.7.0`（MINOR=7，PATCH 由 fix 数决定） |
 | 依据 | [D-007](../../decisions/D-007.md)：只用 `ct v1.2.2` 原生特性、必须复用 STD；值节点模型；golden 退役 |
 | 不为 | 不保留旧指针/引用计数/`JsonObj`/`JsonArr`/`JsonOut`；不建 shim；不用 arena；不做 `g4-anchors` 死链 |
 
-**本卡为草案，未派工。** D-007 已裁定数据模型与 golden；定稿由 REQ 签字后转正式。
+**本卡已由 REQ 定稿，待 EDITOR 派工。** D-007 已裁定数据模型与 golden；实现按 §4 任务顺序执行。
 
 ## 1. 目标
 
