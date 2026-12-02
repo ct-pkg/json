@@ -7,8 +7,8 @@
 - 规范版本：2.0.0
 - 状态：open
 - status: open
-- criteria-sha256：820cdc56c5b784aba24b7c0575018a4d3218c9f5ce499b86b4456b01a1fce2e7
-- tasks-sha256：feb4ced044d9f2370d591bb1c792a902217ae7cbe253c3c1d611135b96322b6e
+- criteria-sha256：c145e076f8e5431ab6cb8f6a50f23a1447d3f7b9e45b93bf8c3823a442a52440
+- tasks-sha256：fa2ba3daf56feaf7ac6feabef4f90397e6f823f7b592fe7f18c0657691356897
 
 ## 0. 编号与元信息
 
@@ -29,6 +29,8 @@
 旧写法；`test/j1_roundtrip.ct`、`j3/j4/j5` 恢复全绿，`g3` 换掉 `json.ct` 旧 golden。
 
 ## 2. 范围
+
+本 phase 只做值节点迁移与 golden 退役；不做 arena、旧 API 兼容、死链清理。
 
 ### 2.1 做什么
 
@@ -65,14 +67,15 @@
 
 ## 4. 任务清单
 
-| ID | 交付物 | 提交 | 回滚 | verify | effort | 覆盖 |
-| --- | --- | --- | --- | --- | --- | --- |
-| T1 | `tools/check.sh`、`json.ct`、`json.expected.out` | `test(gate): PH7-T1 退役 golden` | `git revert` 后 g3 恢复旧 golden 半场 | `bash tools/check.sh g3` | M | E-P7-3 |
-| T2 | `src/json.h.ct` | `test(node): PH7-T2 红证` + `refactor(json): PH7-T2 值节点` | `git revert` 后 `Str` 字段/union 回来 | `ct build test/j1_roundtrip.ct -I src -o /tmp/j1` | M | E-P7-1 |
-| T3 | `src/json.h.ct` | `test(container): PH7-T3 红证` + `refactor(json): PH7-T3 Map/Vec` | `git revert` 后手写容器恢复 | `ct build test/j1_roundtrip.ct -I src -o /tmp/j1 && /tmp/j1` | M | E-P7-2 |
-| T4 | `src/json.h.ct` | `test(handle): PH7-T4 红证` + `refactor(json): PH7-T4 借用句柄` | `git revert` 后 `retain/release` 回来 | `ct build test/j3_json_set.ct -I src -o /tmp/j3 && /tmp/j3` | M | E-P7-4 |
-| T5 | `docs/api-surface.txt`、`docs/acceptance-map.md`、`README.md` | `docs: PH7-T5 同步公开面` | `git revert` 后文档与实现再次漂移 | `bash tools/export-surface.sh` | S | E-P7-5 |
-| T6 | `src/json.h.ct` | `refactor(std): PH7-T6 复用 STD` | `git revert` 后手写转换器回来 | `grep -q 'std::num::Num' src/json.h.ct && grep -q 'std::math::Real' src/json.h.ct && grep -q 'std::utf8::Utf8Ops' src/json.h.ct && grep -q 'parse_long_long' src/json.h.ct && ! grep -q 'j1_utf8_valid' src/json.h.ct && ! grep -q 'j1_lit_to_int' src/json.h.ct && ! grep -q 'snprintf' src/json.h.ct && ! grep -q 'strtod' src/json.h.ct` | S | E-P7-8 |
+| 任务 | 交付物 | 提交 | 回滚 | verify | effort | 覆盖 | 判据复核 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| T1 | `tools/check.sh`、`json.ct`、`json.expected.out` | `test(gate): PH7-T1 退役 golden` | `git revert` 后 g3 恢复旧 golden 半场 | `bash tools/check.sh g3 && grep -L 'json.ct' tools/check.sh` | M | E-P7-3 | `bash tools/check.sh g3 && grep -L 'json.ct' tools/check.sh` |
+| T2 | `src/json.h.ct` | `test(node): PH7-T2 红证` + `refactor(json): PH7-T2 值节点` | `git revert` 后 `Str` 字段/union 回来 | `ct build test/j1_roundtrip.ct -I src -o /tmp/j1 && /tmp/j1` | M | E-P7-1 | `ct build test/j1_roundtrip.ct -I src -o /tmp/j1 && /tmp/j1` |
+| T3 | `src/json.h.ct` | `test(container): PH7-T3 红证` + `refactor(json): PH7-T3 Map/Vec` | `git revert` 后手写容器恢复 | `ct build test/j3_json_set.ct -I src -o /tmp/j3 && /tmp/j3 && ct build test/j4_decode.ct -I src -o /tmp/j4 && /tmp/j4 && ct build test/j5_errors.ct -I src -o /tmp/j5 && /tmp/j5 && ct build test/perf_20k.ct -I src -o /tmp/perf && /tmp/perf` | M | E-P7-2 | `ct build test/j3_json_set.ct -I src -o /tmp/j3 && /tmp/j3 && ct build test/j4_decode.ct -I src -o /tmp/j4 && /tmp/j4 && ct build test/j5_errors.ct -I src -o /tmp/j5 && /tmp/j5 && ct build test/perf_20k.ct -I src -o /tmp/perf && /tmp/perf` |
+| T4 | `src/json.h.ct` | `test(handle): PH7-T4 红证` + `refactor(json): PH7-T4 借用句柄` | `git revert` 后 `retain/release` 回来 | `! grep -q '#include' src/json.h.ct && ! grep -q 'malloc(' src/json.h.ct && ! grep -q 'realloc(' src/json.h.ct && ! grep -q '.data' src/json.h.ct && ! grep -q 'json_retain' src/json.h.ct && ! grep -q 'json_release' src/json.h.ct && test ! -e src/json.shim.h` | M | E-P7-4 | `! grep -q '#include' src/json.h.ct && ! grep -q 'malloc(' src/json.h.ct && ! grep -q 'realloc(' src/json.h.ct && ! grep -q '.data' src/json.h.ct && ! grep -q 'json_retain' src/json.h.ct && ! grep -q 'json_release' src/json.h.ct && test ! -e src/json.shim.h` |
+| T5a | `docs/api-surface.txt`、`docs/acceptance-map.md` | `docs: PH7-T5a 同步导出面与验收映射` | `git revert` 后公开面与 ACC 映射回到旧符号 | `bash tools/export-surface.sh && python3 spec.py g2` | S | E-P7-5 | `bash tools/export-surface.sh && python3 spec.py g2` |
+| T5b | `README.md` | `docs: PH7-T5b README 同步树 API` | `git revert` 后 README 回到旧 API 与旧符号 | `bash tools/check-doc-size.sh && grep -qxF '## API 索引' README.md && ! grep -q 'json_retain' README.md && ! grep -q 'json_release' README.md && ! grep -q 'json_free' README.md && ! grep -q 'JsonObj' README.md && ! grep -q 'JsonArr' README.md && ! grep -q 'JsonOut' README.md && bash tools/export-surface.sh && python3 spec.py g2` | S | E-P7-5 | `bash tools/check-doc-size.sh && grep -qxF '## API 索引' README.md && ! grep -q 'json_retain' README.md && ! grep -q 'json_release' README.md && ! grep -q 'json_free' README.md && ! grep -q 'JsonObj' README.md && ! grep -q 'JsonArr' README.md && ! grep -q 'JsonOut' README.md && bash tools/export-surface.sh && python3 spec.py g2` |
+| T6 | `src/json.h.ct` | `test(std): PH7-T6 红证` + `refactor(std): PH7-T6 复用 STD` | `git revert` 后手写转换器回来 | `ct build test/j1_roundtrip.ct -I src -o /tmp/j1 && /tmp/j1 && grep -q 'std::num::Num' src/json.h.ct && grep -q 'std::math::Real' src/json.h.ct && grep -q 'std::utf8::Utf8Ops' src/json.h.ct && grep -q 'parse_long_long' src/json.h.ct && ! grep -q 'j1_utf8_valid' src/json.h.ct && ! grep -q 'j1_lit_to_int' src/json.h.ct && ! grep -q 'snprintf' src/json.h.ct && ! grep -q 'strtod' src/json.h.ct` | S | E-P7-8 | `grep -q 'std::num::Num' src/json.h.ct && grep -q 'std::math::Real' src/json.h.ct && grep -q 'std::utf8::Utf8Ops' src/json.h.ct && grep -q 'parse_long_long' src/json.h.ct && ! grep -q 'j1_utf8_valid' src/json.h.ct && ! grep -q 'j1_lit_to_int' src/json.h.ct && ! grep -q 'snprintf' src/json.h.ct && ! grep -q 'strtod' src/json.h.ct` |
 
 ## 5. 退出判据（冻结）
 
@@ -84,24 +87,42 @@
 | E-P7-4 | 源码不再含旧特性或 C 边界 | `! grep -q '#include' src/json.h.ct && ! grep -q 'malloc(' src/json.h.ct && ! grep -q 'realloc(' src/json.h.ct && ! grep -q '.data' src/json.h.ct && ! grep -q 'json_retain' src/json.h.ct && ! grep -q 'json_release' src/json.h.ct && test ! -e src/json.shim.h`，期望 rc=0 |
 | E-P7-5 | 公开面与文档一致 | `bash tools/export-surface.sh` rc=0；`python3 spec.py g2` rc=0 |
 | E-P7-6 | 规范门禁保持绿 | `python3 spec.py g0 && python3 spec.py g9`，期望均 rc=0 |
-| E-P7-7 | 任务清单每项可独立验收（6.6 T-6） | 逐项贴 T1–T6 的 `verify` 原始输出 |
+| E-P7-7 | 任务清单每项可独立验收（6.6 T-6） | 逐项贴 T1–T4、T5a、T5b、T6 的 `verify` 原始输出 |
 | E-P7-8 | STD 已有能力全部复用，无自造转换器 | `grep -q 'std::num::Num' src/json.h.ct && grep -q 'std::math::Real' src/json.h.ct && grep -q 'std::utf8::Utf8Ops' src/json.h.ct && grep -q 'parse_long_long' src/json.h.ct && ! grep -q 'j1_utf8_valid' src/json.h.ct && ! grep -q 'j1_lit_to_int' src/json.h.ct && ! grep -q 'snprintf' src/json.h.ct && ! grep -q 'strtod' src/json.h.ct`，期望 rc=0 |
 
 ## 6. 红证方式
 
 - 基线：`baseline: <定稿时的 HEAD sha>`；`git merge-base --is-ancestor <baseline> HEAD` 必须为真。
-- 复跑：`git archive <baseline> | tar -x -C /tmp/ph7-<task>`，按各任务 `verify` 执行，保留原始输出。
-- T2/T3/T4 先提交同 task-id 的 `test(...) 红`，再提交实现；T1/T5 为文档/配置，写 `no-test:` 与理由。
+- 复跑：`git archive <baseline> | tar -x -C /tmp/ph7-<task>`，按 §4「判据复核」列执行，保留原始输出。
+- §4「判据复核」列是 E-P7-x 的原始命令；`verify` 仅作开发自测，收口按「判据复核」逐条跑并贴原始输出。
+- 执行顺序：T1 → T2 → T3 → T4 → T6 → T5a → T5b；T6 在 T4 后，T5a/T5b 在 T6 后。表格按 ID 排列，不表示执行顺序。
+- T2/T3/T4 先提交同 task-id 的 `test(...) 红`，再提交实现；T1/T5a/T5b 为文档/配置，写 `no-test:` 与理由。
+- T6 先提交 `test(std): PH7-T6 红证`：在 `test/j1_roundtrip.ct` 补四组边界用例——int64 极值（`LLONG_MIN`/`LLONG_MAX`）、double 最短往返、`\uXXXX` 代理对、内嵌 NUL——在旧手写转换器上取真红；`refactor(std)` 后转绿。若旧实现实测无法构造任一真红，T6 改登记 `no-test:` 并逐组写明“为什么不红”，不得用“已切 STD”代替红证。
+- T5 拆为 T5a（`docs/api-surface.txt` + `docs/acceptance-map.md`，验 `export-surface.sh` 与 `spec.py g2`）与 T5b（`README.md`），两笔各自独立验收；纯文档，均按 `no-test:` 登记。
 - 签字：VERIFY 记录执行者与会话名；REV 独立复核后写 `fix_verified`。
 
 ## 7. 依赖
 
 - 已裁：D-007（值节点、golden 退役、无 shim/arena/workaround）。
-- 已具备：`ct v1.2.1`；`Vec<Node>` / `Map<String,Node>` / `String` 字段 / `use Drop` 探针 rc=0。
+- 已具备：`ct v1.2.2` + `ct/std 0.22.1`；`Vec<Node>` / `Map<String,Node>` / `String` 字段 / `use Drop` 探针 rc=0。
 - 上游：JSON-20 仍 open；本卡不依赖“键位-only”单元，若出现 `Map<String,JsonNode>` 编译失败，
   按 `blocked-by: JSON-20` 停在红证，不用绕行。
-- 1.2.2 复核：1.2.1 的迁移前提不变；`std 0.21.0` 的 arena 在 1.2.2 下链接失败，但本卡不采用。
-- STD 路线核对：`std/0.21.0` 的 backlog 仍写 `parse_*` 未实现，但 1.2.1 core `CharStr` 已有
+- **Map 预检（2026-12-02，`ct v1.2.2`）**：最小片段 `/tmp/ph7-map-probe/probe.ct` 覆盖
+  `Vec<Node>.push`、`Map<String,Node>.put` 与 `foreach` 遍历（`item` / `item.value`）；
+  `ct build` rc=0、运行 rc=0，`Map<String,JsonNode>` 不触发 `blocked-by: JSON-20`。
+  原始输出：
+
+  ```console
+  $ ct --version
+  ct v1.2.2
+  $ ct build probe.ct -o probe
+  'cc' -std=c99 -I '.ctbuild' '.ctbuild/Vec.c' '.ctbuild/Str.c' '.ctbuild/String.c' '.ctbuild/probe.c' '-o' 'probe'
+  build rc=0
+  $ ./probe
+  run rc=0
+  ```
+- 1.2.2 复核：1.2.1 的迁移前提不变；`std 0.22.1` 的 arena 在 1.2.2 下仍链接失败，但本卡不采用。
+- STD 路线核对：`std/0.22.1` 的 backlog 仍写 `parse_*` 未实现，但 1.2.1 core `CharStr` 已有
   `parse_long_long` / `parse_real`，按 core 使用；`std::string` 不新建、`arena` 已关闭，不等待。
 
 ## 8. 已知风险
