@@ -5,7 +5,7 @@
 #   bash tools/check.sh g0   受控小节（spec 2.0.0）、session-map、包清单、版本落点
 #   bash tools/check.sh g1   需求编号、无 TBD、phase 卡十项与冻结摘要
 #   bash tools/check.sh g2   设计验收映射（R-* → ACC-*）；未立项时退出 2
-#   bash tools/check.sh g3   构建零警告 + J1 往返用例 + json.expected.out
+#   bash tools/check.sh g3   构建零警告 + J1 往返用例 + j3/j4/j5/perf_20k
 #   bash tools/check.sh g4   文档 snippet / 锚点 / 300 行；未接入时退出 2
 #   bash tools/check.sh g5   逐任务红证；无 phase 任务时退出 2
 #   bash tools/check.sh g6   issue 台账状态与证据
@@ -291,15 +291,15 @@ g3)
     printf '%s\n' "$out" | grep -q 'all checks passed' \
         || { printf '%s\n' "$out" | tail -n 20 >&2; fail "j1_roundtrip did not print all checks passed"; }
 
-    ct_build "$pkg/json.ct" -o /tmp/ctjson_g3_golden >"$log" 2>&1 \
-        || { cat "$log" >&2; fail "build json.ct"; }
-    grep -q 'warning:' "$log" && { cat "$log" >&2; fail "json.ct build has warnings"; }
-    /tmp/ctjson_g3_golden > /tmp/ctjson_g3_golden.out 2>&1 \
-        || fail "json.ct demo exit != 0"
-    diff -u "$pkg/json.expected.out" /tmp/ctjson_g3_golden.out >/tmp/ctjson_g3_diff.txt \
-        || { cat /tmp/ctjson_g3_diff.txt >&2; fail "json.expected.out mismatch"; }
+    for t in j3_json_set j4_decode j5_errors perf_20k; do
+        ct_build "$pkg/test/$t.ct" -I "$pkg/src" -o "/tmp/ctjson_g3_$t" >"$log" 2>&1 \
+            || { cat "$log" >&2; fail "build test/$t.ct"; }
+        grep -q 'warning:' "$log" && { cat "$log" >&2; fail "test/$t.ct build has warnings"; }
+        "/tmp/ctjson_g3_$t" >"$log" 2>&1 \
+            || { cat "$log" >&2; fail "test/$t.ct exit != 0"; }
+    done
 
-    printf 'ok g3 (j1_roundtrip, json.expected.out, zero warnings)\n'
+    printf 'ok g3 (j1_roundtrip, j3/j4/j5/perf_20k, zero warnings)\n'
     ;;
 
 g4)
