@@ -104,3 +104,26 @@ red ok surface tampered list           rc=1 | FAIL export-surface: public surfac
 $ echo $?
 0
 ```
+
+## 追加：g1 覆盖 v0-PH 卡、第 8 列与 T<m> 子号（v0-PH-7 定稿前）
+
+```console
+$ bash tools/negatives/run.sh g1 g5
+red ok g1 version-minor mismatch       gate g1 rc=1 | FAIL g1: .../docs/phases/PH-1/card.md: version-minor must equal 1 (PH-<n>)
+red ok g1 v0 card version-minor        gate g1 rc=1 | FAIL g1: .../docs/phases/v0-PH-7/card.md: version-minor must equal 7 (PH-<n>)
+red ok g1 task row 9 columns           gate g1 rc=1 | FAIL g1: .../docs/phases/v0-PH-7/card.md: task table invalid
+red ok g5 missing task row             gate g5 rc=1 | FAIL g5: missing red proof for PH3-T1
+red ok g5 baseline not a commit        gate g5 rc=1 | FAIL g5: PH4-T1: baseline deadbee is not a commit
+red ok g5 sub-id baseline not a commit gate g5 rc=1 | FAIL g5: PH7-T5a: baseline deadbee is not a commit
+baseline: 7310e4baae0b8c362fff992ad79fb98fa38a140a
+$ echo $?
+0
+```
+
+| 用例 | 注入 | 期望 | 实测 |
+| --- | --- | --- | --- |
+| g1 v0 卡版本号 | `v0-PH-7` 的 `version-minor` 由 7 改 8 | 红（证明 g1 已扫到 v0 卡） | rc=1，提示必须等于 7 |
+| g1 第 9 列 | `T5a` 行在「判据复核」后再加一列 | 红（第 8 列是上限） | rc=1，`task table invalid` |
+| g5 子任务号 | 追加 `PH7-T5a` 行，baseline=`deadbee` | 红（证明子号被解析） | rc=1，`PH7-T5a: baseline deadbee is not a commit` |
+| g1 旧卡版本号 | `PH-1` 的 `version-minor` 由 1 改 2 | 红 | rc=1，提示必须等于 1 |
+| g5 缺红证 / 坏 baseline | 删 `PH3-T1` 行 / 改 `PH4-T1` baseline | 红 | rc=1 |
