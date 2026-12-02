@@ -189,10 +189,14 @@ g1)
     n_req="$(grep -cE '^\| *R-[A-E]-[0-9]+' "$req" || true)"
     [ "${n_req:-0}" -ge 1 ] || fail "requirements have no R-<group>-<n> ids"
 
-    # 反引号内的 `TBD` 是对该词本身的引用，不算待定标记；先剥掉行内代码再查。
+    # 反引号内的 `TBD` 与围栏代码块中的 TBD 都是引用/示例，不算待定标记。
     hits="$( { grep -rl 'TBD' "$pkg/docs" "$pkg/issues" 2>/dev/null \
                  | while IFS= read -r f; do
-                       awk '{ s = $0; gsub(/`[^`]*`/, "", s); if (s ~ /TBD/) printf "%s:%d:%s\n", FILENAME, FNR, $0 }' "$f"
+                       awk '
+                           /^[[:space:]]*```/ { fence = !fence; next }
+                           fence { next }
+                           { s = $0; gsub(/`[^`]*`/, "", s); if (s ~ /TBD/) printf "%s:%d:%s\n", FILENAME, FNR, $0 }
+                       ' "$f"
                    done
                 texts_outside_block "$pkg/AGENTS.md" | grep -n 'TBD' || true; } | head -n 5)"
     [ -z "$hits" ] || { printf '%s\n' "$hits" >&2; fail "found TBD outside the generated block"; }
