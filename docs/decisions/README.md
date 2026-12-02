@@ -1,6 +1,6 @@
 # 决策记录（D-<n>）
 
-本目录按 [AGENTS.md](../../AGENTS.md) 生成块与 [docs/spec/ai-coding-workflow.md](../spec/ai-coding-workflow.md) §7.12 的口径存放**规范形态的决策记录**：battle 判决、对已定口径的修订、以及需要独立锚点的主张裁定。
+本目录按 [AGENTS.md](../../AGENTS.md) 受控小节与 [methodology/engineering.md](../../methodology/engineering.md) E.7.12 的口径存放**规范形态的决策记录**：battle 判决、对已定口径的修订、以及需要独立锚点的主张裁定。
 
 ## 与既有 `docs/adr/`、`DECISIONS.md` 的关系
 
@@ -57,3 +57,4 @@ what-changed: <哪个前提/判据/失效条件被证伪，取代了什么>
 | D-004 | 2026-11-17 | Q-07 树形状与所有权 | upheld | accepted |
 | D-005 | 2026-11-17 | Q-08 深度与性能 | upheld | accepted |
 | D-006 | 2026-11-17 | Q-09 编码失败与数字输出 | upheld | accepted |
+| D-007 | 2026-12-02 | 用户硬约束：值节点模型、STD 复用与 golden 退役 | upheld | accepted |
