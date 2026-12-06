@@ -1,7 +1,7 @@
 <!-- applies-to: 0.6.1 -->
-# ct-json — CT 的引用计数 JSON 树
+# ct-json — Ct 的引用计数 JSON 树
 
-`ct-json` 是 CT 的外部包：把一段内存里的 JSON 字节严格解码为可读写的树，再把树编码回 JSON 字节。零分配只读视图是 0.1.0 的历史实现，已废止；当前唯一公开模型是树。
+`ct-json` 是 Ct 的外部包：把一段内存里的 JSON 字节严格解码为可读写的树，再把树编码回 JSON 字节。零分配只读视图是 0.1.0 的历史实现，已废止；当前唯一公开模型是树。
 
 - 版本：`0.6.1`（以 `ct.pkg#version` 为准）
 - 规范：[docs/spec/ct-json-0.1.0.md](docs/spec/ct-json-0.1.0.md)（公开 API 与模型）
@@ -115,4 +115,4 @@ keeping the copyright and permission notice.
 
 ## English summary
 
-`ct-json` is an external CT package that decodes in-memory JSON into a reference-counted tree and encodes it back. Tree-only public model; 64-level hard depth cap; strict/lenient UTF-8 entries; error codes plus byte offset/line/column; `json_set` path writes. MIT licensed. See the Chinese sections above and the spec under `docs/spec/`.
+`ct-json` is an external Ct package that decodes in-memory JSON into a reference-counted tree and encodes it back. Tree-only public model; 64-level hard depth cap; strict/lenient UTF-8 entries; error codes plus byte offset/line/column; `json_set` path writes. MIT licensed. See the Chinese sections above and the spec under `docs/spec/`.

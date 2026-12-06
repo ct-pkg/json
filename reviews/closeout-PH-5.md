@@ -51,7 +51,7 @@ Process: 0 leaks for 0 total leaked bytes.
 
 | Issue | 缺陷 | 红证 | 修复 |
 | --- | --- | --- | --- |
-| JSON-13 | CT v0.63.0 把 `2^63` 字面量钳成 INT64_MAX；g3 红、`json_as_int(INT64_MIN)` 误报 RANGE | `ea7777e` | `deaa657`（`+1ULL` 绕行，不改 ct-lang） |
+| JSON-13 | Ct v0.63.0 把 `2^63` 字面量钳成 INT64_MAX；g3 红、`json_as_int(INT64_MIN)` 误报 RANGE | `ea7777e` | `deaa657`（`+1ULL` 绕行，不改 ct-lang） |
 | JSON-14 | 每个对象泄漏 32B Map 头 | `leaks` 9 leaks / 288B | `de87c01`（`o->index->h = z.h`，0 leaks） |
 
 ## 3. 版本四项核对（6.7 `g4-version`）
@@ -110,7 +110,7 @@ Process: 0 leaks for 0 total leaked bytes.
 
 ### 8.1 首轮（基线 `0757aac`）：不通过
 
-阻断：① 干净 `g3` rc=1（CT v0.63.0 的 2^63 字面量 codegen）；② 每对象 32B 泄漏
+阻断：① 干净 `g3` rc=1（Ct v0.63.0 的 2^63 字面量 codegen）；② 每对象 32B 泄漏
 （`leaks` 9 leaks/288B），E-P5-2 的「已建节点释放」不成立。文档偏差 6 处。
 
 处置：JSON-13（`deaa657`）、JSON-14（`de87c01`）；文档与证据按发现修正（`b68fbaa`）。
@@ -123,5 +123,5 @@ VERIFY: 通过 | 复核人: verify-ph5 | 日期: 2026-11-17 | 基线: 767549d
 
 - 干净 `git archive` 下 g1/g2/g3/g6/g7 全绿；g2 为 39 R / 39 ACC / 34 symbols。
 - `leaks`：j5 / j1 / j3 均 0；ASan j5 0 命中。
-- 文档项：卡 §0 已登记 34、§6 父提交 `4474ad0`；CT 版本 `v0.63.2`；R-C-03 行号 `346-364`。
+- 文档项：卡 §0 已登记 34、§6 父提交 `4474ad0`；Ct 版本 `v0.63.2`；R-C-03 行号 `346-364`。
 - 收口提交与 tag 的 g8 校验见 `docs/evidence/release-PH-5.md`。

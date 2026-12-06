@@ -88,24 +88,24 @@ if (doc == NULL) {
 
 ### P0-9 两种宿主语言混淆（§13:329-409）
 
-示例 1/2/4/5 使用 `<send> … [to] user`，这是 **RILL** 语法，不是 CT：
+示例 1/2/4/5 使用 `<send> … [to] user`，这是 **RILL** 语法，不是 Ct：
 
 ```
 $ cd /tmp/ctprobe && ./bin/ct p11.ct -o p11.c
 p11.ct:6:5: error: expected an expression
 ```
 
-RILL 侧同款写法在 `rill-dsl/testdata/0.1.0/positive/quotes/escapes/source.rill:1` 等文件里。而 API 类型（`char *`、`Map<char *, JsonRef>`、`struct JsonRef`）是 CT 的。`defer`（Phase 38）是 CT 合法的，但 `[to] user` 不是。
+RILL 侧同款写法在 `rill-dsl/testdata/0.1.0/positive/quotes/escapes/source.rill:1` 等文件里。而 API 类型（`char *`、`Map<char *, JsonRef>`、`struct JsonRef`）是 Ct 的。`defer`（Phase 38）是 Ct 合法的，但 `[to] user` 不是。
 
-**判定**：这份规范**面向 CT 宿主**，但 §13 的示例有一半不可运行。因此：
+**判定**：这份规范**面向 Ct 宿主**，但 §13 的示例有一半不可运行。因此：
 
 - 示例 1：`own`、`<send>`、L1 下标、自动转换，四处不成立；
 - 示例 2：`<send>`、`Vec::get` 返回指针，两处不成立；
 - 示例 4：`<send>` 与 `switch` 分支里的 RILL 语句，不成立；
 - 示例 5：`own`、L1 下标，两处不成立；
-- 示例 3：唯一的 CT 示例，但 `json_encode(m)` 传值给指针形参（见 P2）。
+- 示例 3：唯一的 Ct 示例，但 `json_encode(m)` 传值给指针形参（见 P2）。
 
-**修法**：示例统一改 CT（`printf` + `.get()` + `json_free`），或把 RILL 调用点单独标注为「调用方伪代码」，并明确它们不是验收对象。
+**修法**：示例统一改 Ct（`printf` + `.get()` + `json_free`），或把 RILL 调用点单独标注为「调用方伪代码」，并明确它们不是验收对象。
 
 ### P0-10 与既有 125 + 20 条 golden、38 条需求的关系未交代（§14:415、Q-01）
 
@@ -173,7 +173,7 @@ RILL 侧同款写法在 `rill-dsl/testdata/0.1.0/positive/quotes/escapes/source.
 | J13 `to_str` 对非字符串 | **可执行** | `to_str` 对非 STR 返回 NULL（§4:134），需 `json_ref_to_str` 函数真实存在 |
 | J14 `to_int` 对 bool | **可执行** | 返回 0/1；但需同时补 `to_int` 对 NUM 越界的规则（P0-6） |
 
-> 与主张席的差异：对方把 J1/J2/J8 列为「可保留」，但**按原文写法**这三条都过不了 CT/CC 两段编译（J1/J2 是字段链接收者，J8 是重载冲突）；J1/J2 在落局部变量后才可以保留。
+> 与主张席的差异：对方把 J1/J2/J8 列为「可保留」，但**按原文写法**这三条都过不了 Ct/CC 两段编译（J1/J2 是字段链接收者，J8 是重载冲突）；J1/J2 在落局部变量后才可以保留。
 
 ---
 
@@ -209,7 +209,7 @@ RILL 侧同款写法在 `rill-dsl/testdata/0.1.0/positive/quotes/escapes/source.
 
 已有 `docs/review/ct-json-0.1.0-advocate.md`；我的结论与其「NO-GO」一致，但以下四处的判据需要修正/加强：
 
-1. **A2（裸泛型）**：主张席写「`ct` 原样透传，`cc` 报 unknown type name」。在 `lib/std` 可发现的环境下，`ct` 自己就会报 `generic struct 'Map' needs type arguments in a type position`（`r2_bare.ct:2:49`）。结论不变，但证据应换成 CT 层错误，避免把「环境缺 std」当成语言放行。
+1. **A2（裸泛型）**：主张席写「`ct` 原样透传，`cc` 报 unknown type name」。在 `lib/std` 可发现的环境下，`ct` 自己就会报 `generic struct 'Map' needs type arguments in a type position`（`r2_bare.ct:2:49`）。结论不变，但证据应换成 Ct 层错误，避免把「环境缺 std」当成语言放行。
 2. **A6（`map trait` 寄生）**：主张席判「不成立（原样）；有丑绕法」。我实测到一个更窄但可行的形态：命名空间 `.m.ct` + `map trait JsonExtract for type JsonRef *` + recipe 写 mangled 名，消费方 `import` 两个单元后 `.to_str()` / `.to_int()` 可用（`/tmp/ctprobe/pkg/app4`：`to_str=0x0 to_int=8080`）。所以应改为「**可行，但提案必须写死三件事**：`.m.ct`、import、mangled recipe 名」，而不是「不成立」。
 3. **J1/J2/J8 的「可保留」**：见 §5；按原文写法不可保留，落局部/改签名后才可保留。
 4. **A10（跨单元导出树类型）**：我复现了「带泛型字段的结构无法出现在 `.h.ct`」：`pub struct Holder { Vec<int> *v; }` 直接报 `expected a field name`（`/tmp/ctprobe/c3`）。这与主张席的「生成头 incomplete type」是不同失败点，但结论相同：导出面不可用。
@@ -239,7 +239,7 @@ vec_oob_tag=0
 | C7 | 数值契约 | 恢复 int64 与 double 双 tag；`to_int` 越界规则；`1e400`/`-0` 判据；Q-04 有口径 |
 | C8 | 文本契约 | 含 NUL 的值/键二选一（支持或明确不支持）；UTF-8/BOM 二选一；Q-05 有口径 |
 | C9 | 错误契约 | code + offset + line + col；`message` 所有权写死；失败示例加 `return`；20 条错误用例迁移 |
-| C10 | 示例统一 CT | §13 五个示例可 `ct` + `cc` 跑通，或明确标为伪代码；补 include 与编译命令 |
+| C10 | 示例统一 Ct | §13 五个示例可 `ct` + `cc` 跑通，或明确标为伪代码；补 include 与编译命令 |
 | C11 | J 表重写 | 每条给「可执行/依赖未落地/不做」标签；补 §6 的缺失用例；J9/J10 改成可观察断言 |
 | C12 | 路径 API 去留 | `json_get` 要么删除（与 §1 一致），要么给完整文法 + 非法路径 + 越界 + 分配规则 |
 

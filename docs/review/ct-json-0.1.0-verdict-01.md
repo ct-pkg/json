@@ -21,7 +21,7 @@
 **判定：NO-GO。两席独立复核、结论一致：不能把这份提案作为 0.1.0 的设计基线。**
 
 一句话理由：方向可留、形态不可用——「tagged union + 原生 `Map`/`Vec` + `int tag` 判别 + 不自造 DOM 类」这条路线成立，
-但提案把 CT 0.44.1 的真实能力写错多处（匿名 union、裸泛型、`own`、Drop、`#define` 导出），
+但提案把 Ct 0.44.1 的真实能力写错多处（匿名 union、裸泛型、`own`、Drop、`#define` 导出），
 把两个**不存在**的语言依赖（L1 下标、自动类型转换）当成「已立项 / 待评估」，把生命周期押在一个实测为**空桩**的 Drop 上，
 并且公开 API 形态在 C 层直接冲突；按原文既编译不过，也无法写出可验收的判据。
 
@@ -47,12 +47,12 @@
 
 | 编号 | 症状（一句话） | 提案条款 | 实测证据（命令 → 原始输出） | 严重度 | 来源 |
 | --- | --- | --- | --- | --- | --- |
-| H-01 | 匿名 `union` 带字段名被 CT 硬拒，`JsonRef` 的类型定义就编译不过 | §2.1:28-37 | `./bin/ct r1_anon.ct -o r1.c` → `r1_anon.ct:8:7: error: an anonymous record member cannot have a name; tag the record instead`，`rc=1`；规范同款拒绝 `ct-lang/docs/language-spec.md:930-931` | 阻断 | 一致 |
-| H-02 | 裸 `Map *` / `Vec *` 缺类型实参；主张席环境下 CT 放行、`cc` 才报错 | §2.1:34-35 | `./bin/ct r2_bare.ct -o r2.c` → `r2_bare.ct:2:49: error: generic struct 'Map' needs type arguments in a type position`，`rc=1`；`[主张席]` 同条为 `p1.c:12:9: error: unknown type name 'Map'` / `p1.c:13:9: error: unknown type name 'Vec'` | 阻断 | 一致（证据点由反证席修正，见 §3 D-2） |
-| H-03 | 树类型无法跨单元导出：带泛型字段的 `struct` 不能进 `.h.ct` | §2.2:56-59、§10:290-293 | `cd c3 && ./bin/ct build main.ct -o app` → `./H.h.ct:1:1: error: expected a field name`（CT 退出码仍为 `rc=0`）；`[主张席]` 另一失败点 `Vec.h:31: field has incomplete type 'struct types_JsonRef'` | 阻断 | 一致（失败点不同，见 §3 D-4） |
+| H-01 | 匿名 `union` 带字段名被 Ct 硬拒，`JsonRef` 的类型定义就编译不过 | §2.1:28-37 | `./bin/ct r1_anon.ct -o r1.c` → `r1_anon.ct:8:7: error: an anonymous record member cannot have a name; tag the record instead`，`rc=1`；规范同款拒绝 `ct-lang/docs/language-spec.md:930-931` | 阻断 | 一致 |
+| H-02 | 裸 `Map *` / `Vec *` 缺类型实参；主张席环境下 Ct 放行、`cc` 才报错 | §2.1:34-35 | `./bin/ct r2_bare.ct -o r2.c` → `r2_bare.ct:2:49: error: generic struct 'Map' needs type arguments in a type position`，`rc=1`；`[主张席]` 同条为 `p1.c:12:9: error: unknown type name 'Map'` / `p1.c:13:9: error: unknown type name 'Vec'` | 阻断 | 一致（证据点由反证席修正，见 §3 D-2） |
+| H-03 | 树类型无法跨单元导出：带泛型字段的 `struct` 不能进 `.h.ct` | §2.2:56-59、§10:290-293 | `cd c3 && ./bin/ct build main.ct -o app` → `./H.h.ct:1:1: error: expected a field name`（Ct 退出码仍为 `rc=0`）；`[主张席]` 另一失败点 `Vec.h:31: field has incomplete type 'struct types_JsonRef'` | 阻断 | 一致（失败点不同，见 §3 D-4） |
 | H-04 | `own` 不能接工厂返回值；`own` 写进返回类型生成非法 C | §2.2:61、§3.1:74-76 | `./bin/ct p1b_own.ct -o p1b.c` → `p1b_own.ct:30:1: error: 'own' requires a malloc or calloc initialiser`、`ctc: 1 error(s) generated`，`rc=1`；`./bin/ct p12.ct -o p12.c && cc p12.c` → `p12.c:49:8: error: unknown type name 'own'`（`49 \| static own struct JsonDoc * json_decode(char *);`）、`p12.c:176:8: error: unknown type name 'own'` | 阻断 | 一致（反证席补第 2 条证据） |
 | H-05 | Drop 不递归：同单元胶水空体、跨单元是空桩、容器元素 release 也是空体，`delete` 实际只等于 `free` | §2.2:61、§7.1:196-206 | `cd dropkg && ./bin/ct build src/main.ct -o app && ./app` → 只输出 `done`、`run-rc=0`，`[lib]` 一行未打；`grep -A3 JsonDoc_Drop_drop p6b.c` → `(void)_self;`；`Map_char_p_JsonRef__elem_release` 体为 `(void)e;` | 阻断 | 一致 |
-| H-06 | 三个同名 `json_encode` 在 C 层冲突，CT 不做同名签名检查 | §3.2:84-86 | `./bin/ct p2b.ct -o p2b.c && cc -c p2b.c` → `p2b.c:570:8: error: conflicting types for 'json_encode'`、`p2b.c:448:8: note: previous declaration is here`、`p2b.c:573:8: error: conflicting types for 'json_encode'`、`p2b.c:448:8: note: previous declaration is here` | 阻断 | 一致 |
+| H-06 | 三个同名 `json_encode` 在 C 层冲突，Ct 不做同名签名检查 | §3.2:84-86 | `./bin/ct p2b.ct -o p2b.c && cc -c p2b.c` → `p2b.c:570:8: error: conflicting types for 'json_encode'`、`p2b.c:448:8: note: previous declaration is here`、`p2b.c:573:8: error: conflicting types for 'json_encode'`、`p2b.c:448:8: note: previous declaration is here` | 阻断 | 一致 |
 | H-07 | `Vec::get` 返回值拷贝不是指针，示例 2 与 J12 的写法都不成立 | §13 示例 2:359、J12 | `./bin/ct p16.ct -o p16.c && cc p16.c` → `p16.c:347:26: error: initializing 'struct JsonRef *' with an expression of incompatible type 'struct JsonRef'`；`Vec.h.ct:94-99`：`pub T get(int i)` | 阻断 | 一致 |
 | H-08 | 字段链接收者不成立，`doc->root.v.obj->get(...)` 这类写法直接报错 | §3.1:71、J1/J2 断言形态 | `./bin/ct p14.ct -o p14.c` → `p14.ct:32:1: error: cannot resolve the method trait (unknown receiver type)`；`p21.ct:22` 复现同一形态 | 阻断 | 反证席新增（主张席 J 表未单列） |
 | H-09 | `#define` 不进生成头，`JSON_TAG_*` 作为公开常量不可用 | §2.1:39-44 | `cd c1 && ./bin/ct build main.ct -o app` → `main.ct:6:20: error: use of undeclared identifier 'JSON_TAG_NUM'`；替代写法 `pub enum` 同目录 `app2` 输出 `2` | 阻断 | 一致（两席均实测 `pub enum` 可用） |
@@ -68,7 +68,7 @@
 | H-14 | 文本契约回退：`char *` 无法保留 `\u0000`，键按 `strcmp` 截断碰撞，UTF-8/BOM 一字未提 | §2.1:33、§3.3:95 | `./bin/ct p10.ct -o p10.c && cc p10.c -o p10 && ./p10` → `len=1`、`k1=2 k2=2`（`"a\0b"` 与 `"a\0c"` 撞成同一个键）；`Map<char*,V>` 键比较用 `strcmp`（`Vec.h.ct:41-46`、`:232-239`）；`json.ct:711` 以 `'\0'` 为终止符 | 严重 | 一致（主张席只点到 int 精度，未展开文本，见 §3 D-5） |
 | H-15 | 错误模型回退：丢掉稳定错误码与字节偏移，`message` 所有权未定义，失败示例不 return 继续用 `doc` | §3.1:78、§9:250-265 | 条款对比：现状为「码 + 字节偏移 + 1-based 行列」（`json.ct:1624-1653`），提案只有 `line/col/message`；示例 `if (doc == NULL) { <send> … }` 后无 `return`/`else` | 严重 | 一致（主张席记作矛盾 5） |
 | H-16 | 与 125+20 条 golden、38 条需求的关系未交代，且单方面删视图入口属越权 | §14:415、§3.1、§3.4 | `docs/requirements.md:154`（R-E-05 要求保留 125 `ok` + 20 errors）、`:207`（Q-01 待确认）、`DECISIONS.md:14-23`、`README.md:91-110`；提案未给迁移/替换清单 | 严重 | 一致（主张席 §6.1，反证席 P0-10） |
-| H-17 | §13 示例多数是 RILL 语法，不是 CT，四个示例不可运行 | §13:329-409 | `./bin/ct p11.ct -o p11.c` → `p11.ct:6:5: error: expected an expression`；`<send> … [to] user` 在 ct-lang 全仓无命中，RILL 侧同款见 `rill-dsl/testdata/0.1.0/positive/quotes/escapes/source.rill:1` | 严重 | 一致 |
+| H-17 | §13 示例多数是 RILL 语法，不是 Ct，四个示例不可运行 | §13:329-409 | `./bin/ct p11.ct -o p11.c` → `p11.ct:6:5: error: expected an expression`；`<send> … [to] user` 在 ct-lang 全仓无命中，RILL 侧同款见 `rill-dsl/testdata/0.1.0/positive/quotes/escapes/source.rill:1` | 严重 | 一致 |
 
 ### 2.3 需澄清（9 条）
 
@@ -129,7 +129,7 @@
 
 **反证席原话**（rebuttal:479）：
 
-> 在 `lib/std` 可发现的环境下，`ct` 自己就会报 `generic struct 'Map' needs type arguments in a type position`（`r2_bare.ct:2:49`）。结论不变，但证据应换成 CT 层错误，避免把「环境缺 std」当成语言放行。
+> 在 `lib/std` 可发现的环境下，`ct` 自己就会报 `generic struct 'Map' needs type arguments in a type position`（`r2_bare.ct:2:49`）。结论不变，但证据应换成 Ct 层错误，避免把「环境缺 std」当成语言放行。
 
 **谁纠正了谁**：反证席纠正主张席的证据，不纠正结论。反证席同时给出环境差异的根因（`ct` 单文件模式找不到 `lib/std` 时把泛型声明当比较表达式，报误导性的 `t3.ct:5:8: error: use of an undeclared variable`，见 §8 环境前置）。
 
@@ -141,7 +141,7 @@
 
 **反证席原话**（rebuttal:443）：
 
-> 与主张席的差异：对方把 J1/J2/J8 列为「可保留」，但**按原文写法**这三条都过不了 CT/CC 两段编译（J1/J2 是字段链接收者，J8 是重载冲突）；J1/J2 在落局部变量后才可以保留。
+> 与主张席的差异：对方把 J1/J2/J8 列为「可保留」，但**按原文写法**这三条都过不了 Ct/CC 两段编译（J1/J2 是字段链接收者，J8 是重载冲突）；J1/J2 在落局部变量后才可以保留。
 
 **谁纠正了谁**：反证席纠正主张席。§4 的 J 表按「原文写法」判，同时标注「改写后可保留」，两边都留痕。
 
@@ -155,7 +155,7 @@
 
 > 我复现了「带泛型字段的结构无法出现在 `.h.ct`」：`pub struct Holder { Vec<int> *v; }` 直接报 `expected a field name`（`/tmp/ctprobe/c3`）。这与主张席的「生成头 incomplete type」是不同失败点，但结论相同：导出面不可用。
 
-**判定**：不是分歧，是两段流水线的两个失败点（CT 解析阶段 vs C 编译阶段）。合论两条都保留。
+**判定**：不是分歧，是两段流水线的两个失败点（Ct 解析阶段 vs C 编译阶段）。合论两条都保留。
 
 ### D-5 覆盖范围差异（非矛盾，但影响完整性）
 

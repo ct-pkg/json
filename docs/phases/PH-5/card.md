@@ -102,7 +102,7 @@
 ## 10. 收口记录（2026-11-17）
 
 - E-P5-1…E-P5-4 逐条通过，原始输出见 [reviews/closeout-PH-5.md](../../../reviews/closeout-PH-5.md)。
-- 首轮 VERIFY 发现两个阻断项：CT v0.63.x 的 2^63 字面量 codegen（JSON-13，`deaa657` 绕行）
+- 首轮 VERIFY 发现两个阻断项：Ct v0.63.x 的 2^63 字面量 codegen（JSON-13，`deaa657` 绕行）
   与每对象 32B Map 头泄漏（JSON-14，`de87c01`）；终验复跑通过。
 - 版本四项：`ct.pkg#version = 0.5.0`，MINOR=5=PH-5，PATCH=0（phase 内修复并入本版）。
 - JSON-9/11/13/14 本 phase 收口；JSON-3/5/6 语言层。

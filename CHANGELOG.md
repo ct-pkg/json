@@ -48,7 +48,7 @@
 
 - **JSON-9**：NaN 编码输出 `{"x":nan}`；改为 `NULL` + `JSON_ERR_RANGE`（`fdd1b2c`）。
 - **JSON-11**：解析失败只有错误码；补 offset/line/column（`4f89a80`）。
-- **JSON-13**：CT v0.63.0 把 `9223372036854775808ULL` 钳成 INT64_MAX，导致 g3 红与 INT64_MIN 误报 RANGE；改用 `+1ULL` 绕行（`deaa657`）。
+- **JSON-13**：Ct v0.63.0 把 `9223372036854775808ULL` 钳成 INT64_MAX，导致 g3 红与 INT64_MIN 误报 RANGE；改用 `+1ULL` 绕行（`deaa657`）。
 - **JSON-14**：每个对象泄漏 32B Map 头；`j1_obj_new` 移交 `z.h` 后 0 leaks（`de87c01`）。
 
 ### Changed
@@ -141,7 +141,7 @@
 
 ### Changed
 
-- **JSON-1 / JSON-2**：CT v0.62.0 放开临时值接收者，三级读链（声明初始化/赋值/return）、下标结果作接收者、方法结果链改为可用；规范 §四/§五与 README 同步，新增可运行样例 `docs/snippets/chain3.ct` 与 `test/j1_roundtrip.ct` 回归断言（`9783f6e`、`8471a5b`、`79d6d25`、`45af73d`）。
+- **JSON-1 / JSON-2**：Ct v0.62.0 放开临时值接收者，三级读链（声明初始化/赋值/return）、下标结果作接收者、方法结果链改为可用；规范 §四/§五与 README 同步，新增可运行样例 `docs/snippets/chain3.ct` 与 `test/j1_roundtrip.ct` 回归断言（`9783f6e`、`8471a5b`、`79d6d25`、`45af73d`）。
 - **JSON-7**：g7 密钥扫描不再把负例夹具自身当命中（`171985d`，测试夹具修正，不 +PATCH）。
 
 ### Docs

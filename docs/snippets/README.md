@@ -1,7 +1,7 @@
 <!-- applies-to: 0.6.1 -->
 # ct-json 下标访问样例
 
-实测基线：CT `v0.53.0`（链式访问相关样例在 `v0.62.0` 复跑，见 §3b）。下列输出全部是本机实跑原文，命令都在仓库根目录执行：
+实测基线：Ct `v0.53.0`（链式访问相关样例在 `v0.62.0` 复跑，见 §3b）。下列输出全部是本机实跑原文，命令都在仓库根目录执行：
 
 ```sh
 CT_STD_DIR=/Users/samxx/trae-ws/ct-lang/lib/std ct build <文件> -I src -o <可执行文件>
@@ -66,7 +66,7 @@ assign rhs: tag=4
 third level: tag=2 value=1
 ```
 
-两级链可用位置：声明初始化、赋值右值。三级链、下标结果作接收者、方法结果链在 CT v0.62.0 起可用，见 §3b；仍不可用的是把链式结果直接作函数实参，登记在 `issues/JSON-5.md`。
+两级链可用位置：声明初始化、赋值右值。三级链、下标结果作接收者、方法结果链在 Ct v0.62.0 起可用，见 §3b；仍不可用的是把链式结果直接作函数实参，登记在 `issues/JSON-5.md`。
 
 ## 3b. 三级链与方法结果链（v0.62.0）
 
@@ -150,6 +150,6 @@ ctc: 1 error(s) generated
 
 ## 8. JS 风格使用形态（评估样例）
 
-`docs/snippets/js_style/` 覆盖点访问、链式写、值语义、打印、迭代与字面量键，每条文件头标注 **(a)** 今天可用 / **(b)** 只需改库或 std 接口 / **(c)** CT 语言缺能力。评估结论见 [ct-json-0.1.0-js-style-eval.md](../review/ct-json-0.1.0-js-style-eval.md)。
+`docs/snippets/js_style/` 覆盖点访问、链式写、值语义、打印、迭代与字面量键，每条文件头标注 **(a)** 今天可用 / **(b)** 只需改库或 std 接口 / **(c)** Ct 语言缺能力。评估结论见 [ct-json-0.1.0-js-style-eval.md](../review/ct-json-0.1.0-js-style-eval.md)。
 
-目标编号 10～13 是本轮新增的下标 / 可选链 / 追加样例，全部在当前 CT v0.53.0 上实跑通过，逐条命令与原始输出见 [js_style/README.md](js_style/README.md)。空方括号 `v[] = x` 拟占 PH-61、尚未实现，不提供样例。
+目标编号 10～13 是本轮新增的下标 / 可选链 / 追加样例，全部在当前 Ct v0.53.0 上实跑通过，逐条命令与原始输出见 [js_style/README.md](js_style/README.md)。空方括号 `v[] = x` 拟占 PH-61、尚未实现，不提供样例。

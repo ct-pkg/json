@@ -12,7 +12,7 @@
 **NO-GO：不能作为 0.1.0 的设计基线。** 方向可保留（tagged union + 原生 `Map`/`Vec` + `int tag` 判别 + 不自造 DOM 类），
 但提案当前形态有 4 类硬伤，且都不是措辞问题：
 
-1. **类型定义编译不过**：`union { … } v;` 与裸 `Map *obj` / `Vec *arr` 分别被 CT 与 C 拒绝（§2.1，A1/A2）。
+1. **类型定义编译不过**：`union { … } v;` 与裸 `Map *obj` / `Vec *arr` 分别被 Ct 与 C 拒绝（§2.1，A1/A2）。
 2. **生命周期核心假设为假**：跨单元 `Drop` 是空桩，`delete` = 空桩 + `free`；同单元自动 glue 也不递归 `Map`/`Vec`，
    且对指针字段做类型错乱的递归调用（§2.2/§7.1，A3/A4/A5）。J10 不成立。
 3. **两个语言层依赖不成立**：L1 未立项且不在 Phase 40；自动转换语法糖在 ct-lang 无任何立项痕迹，且被既有提案明确拒绝（§5/§6/§10，B1/B2）。J5/J6/J11 失效。
@@ -32,7 +32,7 @@ $ cd /Users/samxx/trae-ws/ct-lang && cat .git/HEAD     # 8691c186…
 编译模式：`ct <in.ct> -o <out.c>`（自动预解析 `lib/std/*`，`Vec`/`Map` 无需 import）；
 跨单元：`ct build <main.ct> -o <exe> --outdir <dir>`。以下探针全部先过 `ct`，再 `cc -std=c99 -Wall -Wextra`。
 
-## 2 逐条核对提案对 CT 能力的断言
+## 2 逐条核对提案对 Ct 能力的断言
 
 | # | 提案断言 | 判定 | 证据 |
 | --- | --- | --- | --- |
@@ -43,13 +43,13 @@ $ cd /Users/samxx/trae-ws/ct-lang && cat .git/HEAD     # 8691c186…
 | A5 | 「`own JsonDoc *doc = json_decode(text);` 块退出自动释放」（§2.2:61、§7.1:196） | **不成立** | ① `own` 只接受 `malloc|calloc` 初始化：`error: 'own' requires a malloc or calloc initialiser`；② 跨单元 Drop 为空桩 |
 | A6 | `map trait JsonExtract for type JsonRef*` 寄生可行（§4:124-130、§10:290） | **不成立（原样）；有丑绕法** | `.m.ct` 不能声明类型（`a .m.ct unit cannot declare a type`），也不能 import `.h.ct`（`a .m.ct unit can only import another .m.ct unit`）；宿主键是**规范化文本**比较，消费方静态类型是 `struct types_JsonRef *`，故 `no method 'to_str' for type 'struct types_JsonRef *'`。改写 `pub type JRefP = struct types_JsonRef *;` 后可跑通（输出 `s 1`），但宿主键必须写 mangled 名 |
 | A7 | `#define JSON_TAG_*` 作为公开常量（§2.1:39-44） | **不成立** | `.h.ct` 的 `#define` 不进生成头：消费方 `use of undeclared identifier 'JSON_TAG_NUM'`；`pub enum JsonTag { … }` 可进头并可跨单元使用（实测打印 `2`） |
-| A8 | `char *json_encode(Map<char*,JsonRef> *)` / `(Vec<JsonRef> *)` / `(JsonRef *)` 三重载（§3.2:84-86） | **不成立** | CT 无函数重载，`cc`：`conflicting types for 'json_encode'`（同一名字第二、三个定义均报） |
+| A8 | `char *json_encode(Map<char*,JsonRef> *)` / `(Vec<JsonRef> *)` / `(JsonRef *)` 三重载（§3.2:84-86） | **不成立** | Ct 无函数重载，`cc`：`conflicting types for 'json_encode'`（同一名字第二、三个定义均报） |
 | A9 | `JsonRef *item = arr->get(i);`（§13 示例 2:359） | **不成立** | `Vec::get` 返回值拷贝：`pub T get(int i)`（`ct-lang/lib/std/Vec.h.ct:94-99`）；`cc`：`assigning to 'struct JsonRef *' from incompatible type 'struct JsonRef'` |
 | A10 | 树类型（`JsonRef`/`JsonDoc`）由包导出、跨单元使用 | **不成立** | 导出单元一旦实例化 `Vec<JsonRef>`/`Map<char*,JsonRef>`，生成头不可编译：`Vec.h:31: field has incomplete type 'struct types_JsonRef'`（`Option`/`Result` 有延迟发射特例，`Vec`/`Map` 无，见 `ct-lang/docs/language-spec.md:2221-2224`） |
 | A11 | `Map::get` 未命中返回 NULL、`Vec::len` 存在（§11 J2/J7） | **成立** | `pub V *get(char *k)`（`Vec.h.ct:260-269`）、`pub int len()`（`Vec.h.ct:87-91`）。实测 `missing=0x0`、`vec len=1` |
 | A12 | `doc["server"]["host"]` 下标链（§6:174-180） | **不成立** | `ct` 透传，`cc`：`array subscript is not an integer`；且 `Vec`/`Map` 有显式诊断「use get(i)」，用户 struct 指针则直接漏到 `cc`（`language-spec.md:2199-2202`） |
 | A13 | `char *host = doc["server"]["host"];` 自动转换（§5:147-157） | **不成立** | 无糖，`cc`：`incompatible pointer types initializing 'char *' with an expression of type 'struct JsonRef *'`（`int` 位置直接 error） |
-| A14 | §13 示例是 CT 代码（§13:329-409） | **不成立** | `<send> … [to] user` 在 ct-lang 全仓 grep 无命中（不是 CT 语法）；示例 3 还把 `Map` 值传给指针形参（`:369` vs `:84`） |
+| A14 | §13 示例是 Ct 代码（§13:329-409） | **不成立** | `<send> … [to] user` 在 ct-lang 全仓 grep 无命中（不是 Ct 语法）；示例 3 还把 `Map` 值传给指针形参（`:369` vs `:84`） |
 
 ### 2.1 关键实测原文
 
@@ -103,7 +103,7 @@ static void Holder_Drop_drop(void *self) {
 | 依赖 | 提案声称（:288-289） | 判定 | 证据 |
 | --- | --- | --- | --- |
 | 自定义 `[]` 下标协议 | 「已立项，Phase 40」 | **无据（且事实相反）** | Phase 40 是 `errdefer + err: 错误出口 + 尾随声明`，已于 v0.40.0 收口（`ct-lang/docs/roadmap.md:56`）；下标协议只有提案，头部明写「**提案 / 未立项 / 未过分析，不作数**」「不认领 phase 编号」（`docs/proposals/custom-index-protocol.md:3-11`）；需求池 `REQ-L1` `status = open`（`docs/planning/requirements-pool.md:9-20`）；`issues/` 无对应条目 |
-| 赋值/传参/返回处的自动类型转换语法糖 | 「本提案附带需求，待 CT 项目组评估」 | **无据** | 需求池无该条目；`language-spec.md` 无此语法；`modern-oo-gap.md:186` 的算子清单里也没有；ct-lang 侧唯一相关表述是反向的：「不做隐式转换」（`docs/proposals/ct-pkg-agent-runtime.md:119`）；实测 A13 直接漏到 `cc` |
+| 赋值/传参/返回处的自动类型转换语法糖 | 「本提案附带需求，待 Ct 项目组评估」 | **无据** | 需求池无该条目；`language-spec.md` 无此语法；`modern-oo-gap.md:186` 的算子清单里也没有；ct-lang 侧唯一相关表述是反向的：「不做隐式转换」（`docs/proposals/ct-pkg-agent-runtime.md:119`）；实测 A13 直接漏到 `cc` |
 
 **额外致命点**：即使 L1 落地，下标链也不成立。协议明确「不做指针接收者：`struct X *p; p[k]` 保持 C 的指针算术」（`custom-index-protocol.md:39`），
 而 `doc` 是 `JsonDoc *`、`Map::get` 返回 `JsonRef *`——链上每一跳都是指针接收者，`doc["a"]["b"]` 需要写成 `(*doc)["a"]` 之类，

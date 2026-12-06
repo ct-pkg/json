@@ -1,7 +1,7 @@
 # ct-json 0.1.0 规范重写说明（v0.44.1 → v0.52.0）
 
-> 旧版：`ct-json-spec.md`（415 行，基于 CT v0.44.1）
-> 新版：`docs/spec/ct-json-0.1.0.md`（全量重写，基于 CT v0.52.0）
+> 旧版：`ct-json-spec.md`（415 行，基于 Ct v0.44.1）
+> 新版：`docs/spec/ct-json-0.1.0.md`（全量重写，基于 Ct v0.52.0）
 > 判定依据：`docs/review/ct-json-0.1.0-reeval-v0.52.0.md`；本文只列改动与依据，不重复探针全文。
 
 ## 1 总体差异

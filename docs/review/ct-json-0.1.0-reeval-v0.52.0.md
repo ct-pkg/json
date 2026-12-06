@@ -1,4 +1,4 @@
-# ct-json 0.1.0 复评（CT v0.52.0）
+# ct-json 0.1.0 复评（Ct v0.52.0）
 
 > 日期：2026-11-15
 > 旧基线：`ct v0.44.1`（合论、主张席、反证席三份文档均基于此）
@@ -58,7 +58,7 @@ Phase 48（Drop 闭环）、49（`own` 初始化式）、46（Map 元素完整�
 | 旧编号 | 旧结论 | v0.52.0 实测 | 绕法 |
 | --- | --- | --- | --- |
 | H-01 | 匿名 `union` 具名字段被硬拒 | `pA.ct:1:38: error: an anonymous record member cannot have a name; tag the record instead` | 用具名 `union V { ... }` + `struct X { int tag; union V v; }`；实测 `pUnion` `ct=0`、`cc=0`、运行 `rc=0` |
-| H-02 | 裸 `Map *` / `Vec *` 缺类型实参，CT 放行、`cc` 才报错 | `ct-rc=0`；`pB.c:6:5: error: unknown type name 'Map'`、`:7:5: ... 'Vec'` | 写全 `Map<char*, JsonRef>` / `Vec<JsonRef*>`；类型实参必须显式 |
+| H-02 | 裸 `Map *` / `Vec *` 缺类型实参，Ct 放行、`cc` 才报错 | `ct-rc=0`；`pB.c:6:5: error: unknown type name 'Map'`、`:7:5: ... 'Vec'` | 写全 `Map<char*, JsonRef>` / `Vec<JsonRef*>`；类型实参必须显式 |
 
 这两条说明：**规范里的类型定义不能照抄，但设计本身不撞语言墙**。
 
@@ -66,7 +66,7 @@ Phase 48（Drop 闭环）、49（`own` 初始化式）、46（Map 元素完整�
 
 | 旧编号 | 现状 | 证据 |
 | --- | --- | --- |
-| H-06 三重载 | CT 仍只给 warning，C 层冲突 | `pH.ct:3: warning: type mismatch: 'f' argument 1 ...`；`pH.c:5:5: error: conflicting types for 'f'` |
+| H-06 三重载 | Ct 仍只给 warning，C 层冲突 | `pH.ct:3: warning: type mismatch: 'f' argument 1 ...`；`pH.c:5:5: error: conflicting types for 'f'` |
 | H-09 `#define` 不导出 | 仍然不可见 | `pK/main.ct:4:31: error: use of undeclared identifier 'K_NUM'`；`pub enum` 可用：`tag=0` |
 | H-11 自动转换不存在 | 仍是 warning + 错值 | `pL.c:13:12: warning: incompatible pointer types initializing 'char *' with an expression of type 'struct R *'` |
 | 方法重名 | 同一类型不能同时有 `get(char*)` 与 `get(int)` | `pO.c:15:36: error: conflicting types for 'X_get'`（与 PH-52 D52-2 一致） |

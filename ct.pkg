@@ -1,4 +1,4 @@
-# ct-pkg/json - a reference-counted JSON tree for CT.
+# ct-pkg/json - a reference-counted JSON tree for Ct.
 # Toolchain: the L2 `ct` command. `ctc` (L0) cannot parse generic declarations
 # (`Map<...>` / `Vec<...>`), so it is not a supported build path.
 # Consumed with `ct get`: the store is ~/.ct/pkg/<publisher>/<name>/<version>

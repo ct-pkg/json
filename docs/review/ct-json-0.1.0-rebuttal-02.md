@@ -66,7 +66,7 @@ p12.c:49:8: error: unknown type name 'own'
 p12.c:176:8: error: unknown type name 'own'
 ```
 
-即 §3.1:74-75 的签名本身不可编译（CT 解析通过、C 编译失败）。
+即 §3.1:74-75 的签名本身不可编译（Ct 解析通过、C 编译失败）。
 
 **实测 3：同单元自动胶水是空体**
 
@@ -147,7 +147,7 @@ $ ./app3
 - `custom-index-protocol.md:39`：「**不做指针接收者**：`struct X *p; p[k]` 保持 C 的指针算术」；`:100` 表格再次写明 `p[k]` → 原样 C 指针算术。
 - 提案里 `doc` 是 `JsonDoc *`、`Map::get` 返回 `JsonRef *`，链上每一跳都是指针接收者。**即使 L1 按现提案落地，`doc["a"]["b"]` 也不成立。**
 
-- 另有一条推演（未实测，因 L1 未实现）：L1 只校验方法名 + 参数个数（`custom-index-protocol.md:48`），一个 `JsonRef::get` 无法同时接受 `char *` 键和 `int` 下标；`doc["items"][0]` 与 `doc["server"]` 需要两个不同类型的 `get`，而 CT 没有函数重载（见 P0-4）。
+- 另有一条推演（未实测，因 L1 未实现）：L1 只校验方法名 + 参数个数（`custom-index-protocol.md:48`），一个 `JsonRef::get` 无法同时接受 `char *` 键和 `int` 下标；`doc["items"][0]` 与 `doc["server"]` 需要两个不同类型的 `get`，而 Ct 没有函数重载（见 P0-4）。
 
 **修法**：本期把 J5/J6/J7/J11、§5、§6.1、示例 1/5 全部改成「本期不主张」，统一用 `.get()` / `.len()`；等 REQ-L1 立项并补指针接收者后再单开一版。
 
@@ -165,7 +165,7 @@ p2b.c:573:8: error: conflicting types for 'json_encode'
 p2b.c:448:8: note: previous declaration is here
 ```
 
-CT 没有函数重载语法，也不做同名签名冲突检查，名字冲突要等 `cc` 才暴露。
+Ct 没有函数重载语法，也不做同名签名冲突检查，名字冲突要等 `cc` 才暴露。
 
 **实测 2：`Vec::get` 返回值拷贝**
 

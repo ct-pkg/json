@@ -96,7 +96,7 @@ k.release();                  // 外部释放后对象仍持有副本
 
 ## 八、验收（0.1.0 范围）
 
-以下每条都在 CT `v0.53.0` 上复跑；构建与运行命令：
+以下每条都在 Ct `v0.53.0` 上复跑；构建与运行命令：
 
 ```sh
 CT_STD_DIR=/Users/samxx/trae-ws/ct-lang/lib/std ct build test/j1_roundtrip.ct -I src -o /tmp/ctjson_test

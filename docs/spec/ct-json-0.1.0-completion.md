@@ -1,7 +1,7 @@
-# ct-json 0.1.0 完工判定（CT v0.53.0）
+# ct-json 0.1.0 完工判定（Ct v0.53.0）
 
 > 判定对象：`src/json.h.ct` 与 `test/j1_roundtrip.ct` 的 0.1.0 重写。
-> 实测基线：CT `v0.53.0`（本机 `~/.local/bin/ct`）。实现提交区间 `f5c48aa..77501d6`，共 8 个提交（4 片 × 红证 + 实现）。
+> 实测基线：Ct `v0.53.0`（本机 `~/.local/bin/ct`）。实现提交区间 `f5c48aa..77501d6`，共 8 个提交（4 片 × 红证 + 实现）。
 > 规范：`docs/spec/ct-json-0.1.0.md`。
 
 ## 一、判定
@@ -37,7 +37,7 @@ $ /tmp/jsongate | diff - json.expected.out
 | --- | --- | --- |
 | 真过（11） | J1 J2 J3 J5 J6 J7 J9 J10 J12 J13 J14 | 形态与原因见规范 §四 |
 | 按设计不支持（3） | J4 J8 J11 | 错误对象、构造辅助、三级链；升级版本见 §四 |
-| 卡在语言（2） | 数字下标 `v[0]`、链式的临时值接收者 | CT 尚无用户类型数字下标协议（REQ-INDEX-1 已立项）；三级链/参数位置/方法结果链受接收者规则限制 |
+| 卡在语言（2） | 数字下标 `v[0]`、链式的临时值接收者 | Ct 尚无用户类型数字下标协议（REQ-INDEX-1 已立项）；三级链/参数位置/方法结果链受接收者规则限制 |
 | 卡在环境（2） | 泄漏检测、`ct-ast` 门禁 | macOS ASan `detect_leaks` 不支持；`ct-ast` 未安装，golden 用 `ct` 复跑 |
 
 规范 §八逐条：1 过、2 过（非 `pub` 负例未单独复验）、3 过（浮点格式按 Q-6 未冻结）、4 过、5 过、6 过、7 过（`cap > len` 只释放 `[0,len)`，ASan 干净）、8 过（不支持项无入口或明确失败）。
@@ -49,7 +49,7 @@ $ /tmp/jsongate | diff - json.expected.out
 | 1 | J4 错误对象：`code + offset + message`，并裁定 `message` 所有权 | 规范 §四 J4 升级路径 |
 | 2 | J8：补构造 API（仍单入口），或明确废弃原断言 | 规范 §四 J8 升级路径 |
 | 3 | J11 三级链：等编译器放开临时值接收者；在此之前拆局部变量 | 规范 §5.1 |
-| 4 | `v[0]` 数字下标：等 CT 用户类型下标运算符；届时 `get_idx` 去留另行决定 | REQ-INDEX-1；规范 §3.4 |
+| 4 | `v[0]` 数字下标：等 Ct 用户类型下标运算符；届时 `get_idx` 去留另行决定 | REQ-INDEX-1；规范 §3.4 |
 | 5 | 写入浮点编码格式冻结（`%.17g`/最短往返、整值 `1.0`、`NaN`/`Inf`） | 规范 §2.4 Q-6 |
 | 6 | 泄漏与 sanitizer：CI 移到 Linux 跑 ASan `detect_leaks` | 本判定环境缺口 |
 | 7 | 补负例红证：非 `pub` 下标、容器 Drop 顺序、`cap > len` 不越界释放 | G5 要求每条断言至少一个曾变红的负例 |
@@ -57,11 +57,11 @@ $ /tmp/jsongate | diff - json.expected.out
 | 9 | 规范文档 347 行，超过 G4 的 300 行上限，需按 8.4 拆分（门禁建立前先登记） | AGENTS.md G4 `g4-size` |
 | 10 | 包根迁移：现用 `namespace = json` + `import json::src::json` 过渡；所需能力已具备，改为按 `docs/spec/ct-json-delivery-backlog.md` 第 1、3 项开工 | 0.1.1 验收记录 §五 |
 
-## 五、0.1.1 验收记录（可用性补丁，CT v0.53.0）
+## 五、0.1.1 验收记录（可用性补丁，Ct v0.53.0）
 
 > **历史记录（vendor 模型）。** v0.62.0 起 `ct get` 改为 store 模型，不再写 `vendor/`；正确 import 是 `import json;`。以下 §5.1–§5.3 的命令与输出保留为当时证据，当前消费链断点见 `issues/JSON-15.md`。
 
-**本版收的只有一条**：让 ct-json 能被 `ct get` + `ct install` 正常消费。实现与公开 API 未改，未加任何新特性；依赖 CT 语言能力的条目全部留在 §四。
+**本版收的只有一条**：让 ct-json 能被 `ct get` + `ct install` 正常消费。实现与公开 API 未改，未加任何新特性；依赖 Ct 语言能力的条目全部留在 §四。
 
 ### 5.1 错误定性：`ctc -I src src/json.h.ct` 的 `expected a field name`
 

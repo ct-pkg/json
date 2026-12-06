@@ -58,12 +58,12 @@
 
 ## 6 如果要做：最小可行子集
 
-只保留**只依赖现有 CT 0.44.1 能力**的部分（主张席 §4.1 的 8 项），逐条给出与提案原文的差异。
+只保留**只依赖现有 Ct 0.44.1 能力**的部分（主张席 §4.1 的 8 项），逐条给出与提案原文的差异。
 这 8 项不需要 L1、不需要自动转换、不需要跨单元导出树类型、不需要 Drop。
 
 | # | 最小可行项 | 与提案原文的差异 |
 | --- | --- | --- |
-| 1 | `union JsonRefVal { int64 i; double n; char *s; Map<char*, JsonRef> *obj; Vec<JsonRef> *arr; }` + `int tag`（16 字节已验证：`sizeof=16`） | **具名 union**（提案 §2.1 是匿名 `union { … } v;`，被 CT 硬拒）；**恢复 `int64 i`**（提案只有 `double n`，丢 2^53 以上整数）；`obj`/`arr` 写**带类型实参的指针**（提案是裸 `Map *`/`Vec *`） |
+| 1 | `union JsonRefVal { int64 i; double n; char *s; Map<char*, JsonRef> *obj; Vec<JsonRef> *arr; }` + `int tag`（16 字节已验证：`sizeof=16`） | **具名 union**（提案 §2.1 是匿名 `union { … } v;`，被 Ct 硬拒）；**恢复 `int64 i`**（提案只有 `double n`，丢 2^53 以上整数）；`obj`/`arr` 写**带类型实参的指针**（提案是裸 `Map *`/`Vec *`） |
 | 2 | `Map<char*, JsonRef>` / `Vec<JsonRef>` 在**消费单元内**构造与遍历；键按插入序，重复键原位覆盖 | 提案假定树类型由包导出、跨单元使用；实测导出面不成立（H-03），故树只能在消费单元内实例化 |
 | 3 | 递归 `json_free(JsonRef *)` 显式释放；键需自行拷贝并释放（`put` 不复制键） | **显式释放**替代 `own` + Drop（提案 §2.2/§7.1 的自动递归不成立）；`Map::put` 不复制键（`Vec.h.ct:254`），键的所有权必须写进规范 |
 | 4 | 单一入口 `json_decode_ex(const char *text, int len, JsonError *err)`；错误保留现有「码 + 字节偏移 + 1-based 行列」 | **删除 `json_decode(char *text)`**（无长度，无法表达含 `\0` 的值）；`JsonError` 从 `line/col/message` 扩为 `code/offset/line/col/message` 并写死 `message` 所有权 |
@@ -85,7 +85,7 @@
 | C7 | 数值契约 | 恢复 int64 与 double 双 tag；`to_int` 越界规则；`1e400`/`-0` 判据；Q-04 有口径 |
 | C8 | 文本契约 | 含 NUL 的值/键二选一（支持或明确不支持）；UTF-8/BOM 二选一；Q-05 有口径 |
 | C9 | 错误契约 | code + offset + line + col；`message` 所有权写死；失败示例加 `return`；20 条错误用例迁移 |
-| C10 | 示例统一 CT | §13 五个示例可 `ct` + `cc` 跑通，或明确标为伪代码；补 include 与编译命令 |
+| C10 | 示例统一 Ct | §13 五个示例可 `ct` + `cc` 跑通，或明确标为伪代码；补 include 与编译命令 |
 | C11 | J 表重写 | 每条给「可执行/依赖未落地/不做」标签；补 §6 的缺失用例；J9/J10 改成可观察断言 |
 | C12 | 路径 API 去留 | `json_get` 要么删除（与 §1 一致），要么给完整文法 + 非法路径 + 越界 + 分配规则 |
 
@@ -158,7 +158,7 @@ cd /tmp/ctprobe && ./bin/ct t3.ct -o t3.c && cc -std=c99 t3.c -o t3 && ./t3
 | P-04 | `#define` 不导出 | `c1/main.ct:6:20` | `cd c1 && ./bin/ct build main.ct -o app` | `main.ct:6:20: error: use of undeclared identifier 'JSON_TAG_NUM'` |
 | P-05 | `pub enum` 可导出 | `c1/main.ct` | `cd c1 && ./bin/ct build main.ct -o app2 && ./app2` | `2` |
 | P-06 | `own` 接工厂返回值 | `p1b_own.ct:30:1` | `./bin/ct p1b_own.ct -o p1b.c` | `p1b_own.ct:30:1: error: 'own' requires a malloc or calloc initialiser`、`ctc: 1 error(s) generated`，`rc=1` |
-| P-07 | `own` 写进返回类型 | `p12.c:49`、`p12.c:176` | `./bin/ct p12.ct -o p12.c && cc p12.c` | `p12.c:49:8: error: unknown type name 'own'`、`49 \| static own struct JsonDoc * json_decode(char *);`、`p12.c:176:8: error: unknown type name 'own'`（`ct-rc=0`，CT 放行、C 拒绝） |
+| P-07 | `own` 写进返回类型 | `p12.c:49`、`p12.c:176` | `./bin/ct p12.ct -o p12.c && cc p12.c` | `p12.c:49:8: error: unknown type name 'own'`、`49 \| static own struct JsonDoc * json_decode(char *);`、`p12.c:176:8: error: unknown type name 'own'`（`ct-rc=0`，Ct 放行、C 拒绝） |
 | P-08 | 同单元 Drop 胶水空体 | `p6b.c:305-309` | `grep -A3 JsonDoc_Drop_drop p6b.c` | `static void __attribute__((unused)) JsonDoc_Drop_drop(void *self) { struct JsonDoc *_self = (struct JsonDoc *)self; (void)_self; }` |
 | P-09 | 跨单元 Drop 空桩 | `dropkg/src/main.ct` | `cd dropkg && ./bin/ct build src/main.ct -o app && ./app` | `done`、`run-rc=0`；`[lib]` 一行未打 |
 | P-10 | 指针字段胶水类型错乱 | `p23.ct` | `./bin/ct p23.ct -o p23.c` | `JsonRef_Drop_drop(&_self->p);`（传 `struct JsonRef **` 被当 `struct JsonRef *`），`Map` 字段被忽略 |

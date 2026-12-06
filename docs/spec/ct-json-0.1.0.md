@@ -1,18 +1,18 @@
 <!-- applies-to: 0.6.1 -->
 # ct-json 包规范 0.1.0（v0.53.0 重写版）
 
-> **实测基线：CT `v0.53.0`**（本机 `~/.local/bin/ct`）。本版为全量重写，不继承旧版的时间线表述与「待落地」假设；文中所有边界、诊断文本与验收命令均在 v0.53.0 上复跑。
-> 旧版：`ct-json-spec.md`（基于 CT v0.44.1）。差异见 `ct-json-0.1.0-rewrite-notes.md`；历史复评 `docs/review/ct-json-0.1.0-reeval-v0.52.0.md` 保留其 v0.52.0 基线，不随本版改口。
+> **实测基线：Ct `v0.53.0`**（本机 `~/.local/bin/ct`）。本版为全量重写，不继承旧版的时间线表述与「待落地」假设；文中所有边界、诊断文本与验收命令均在 v0.53.0 上复跑。
+> 旧版：`ct-json-spec.md`（基于 Ct v0.44.1）。差异见 `ct-json-0.1.0-rewrite-notes.md`；历史复评 `docs/review/ct-json-0.1.0-reeval-v0.52.0.md` 保留其 v0.52.0 基线，不随本版改口。
 > 六题已全部裁定（Q-1～Q-5 与规范重写）；仅写入浮点编码格式作为实现细节待定（Q-6），不阻塞主体。
 
 ## 〇、目标形态与 0.1.1 口径
 
-**ct-json 是外部包，不是 CT 的内部机制。** 它只依赖 CT 内置的两个容器：`Vec` 与 `Map`。JSON 的值形态就是这两个容器的组合——对象 = 保序的 `Str → 值` 映射，数组 = 值序列；CT 里**不存在**内置 JSON 类型，本包也不谋求成为内置机制。
+**ct-json 是外部包，不是 Ct 的内部机制。** 它只依赖 Ct 内置的两个容器：`Vec` 与 `Map`。JSON 的值形态就是这两个容器的组合——对象 = 保序的 `Str → 值` 映射，数组 = 值序列；Ct 里**不存在**内置 JSON 类型，本包也不谋求成为内置机制。
 
 由此定两条口径：
 
-1. **演进方向不是扩张本包自有句柄层。** `JsonRef` / `JsonNode` 是 0.1.0 的过渡实现：为了在 CT 当前的 `Vec` / `Map` 能力边界内把读写做对（保序、共享子对象、引用计数、数字双轨）。凡是看起来像「JSON 库需要 X」的诉求，先翻译成「`Vec` / `Map` 需要什么语法能力」；能落在容器既有能力上的，不记成 JSON 库的需求（逐条重述见 `docs/review/ct-json-0.1.0-js-style-eval.md` §五）。
-2. **0.1.1 只修可用性与正确性，不加接口层能力。** 本版验收口径：`ct get` + `ct install` 装完后消费方能 `import json;`、样例可编可跑、门禁绿；v0.62.0 起为 store 模型（无 `vendor/`），当前消费链断点见 JSON-15。需要新语言能力（同名重载、属性访问协议、容器迭代、字面量→`Str`）的条目一律标「等 CT」留在 backlog，不实现。
+1. **演进方向不是扩张本包自有句柄层。** `JsonRef` / `JsonNode` 是 0.1.0 的过渡实现：为了在 Ct 当前的 `Vec` / `Map` 能力边界内把读写做对（保序、共享子对象、引用计数、数字双轨）。凡是看起来像「JSON 库需要 X」的诉求，先翻译成「`Vec` / `Map` 需要什么语法能力」；能落在容器既有能力上的，不记成 JSON 库的需求（逐条重述见 `docs/review/ct-json-0.1.0-js-style-eval.md` §五）。
+2. **0.1.1 只修可用性与正确性，不加接口层能力。** 本版验收口径：`ct get` + `ct install` 装完后消费方能 `import json;`、样例可编可跑、门禁绿；v0.62.0 起为 store 模型（无 `vendor/`），当前消费链断点见 JSON-15。需要新语言能力（同名重载、属性访问协议、容器迭代、字面量→`Str`）的条目一律标「等 Ct」留在 backlog，不实现。
 
 消费方式（v0.63.2 实测，v0.62.0 起为 store 模型）：
 
@@ -39,7 +39,7 @@ ct-json 做两件事：把 JSON 文本解码为可读写的树；把树编码回
 
 长期目标是与 JavaScript 相同的访问方式（`data.server.port`、`data["server"]`、`items[0].name`）。v0.53.0 已支持**单层字符串键下标**，因此本版把 `v["server"]` 作为正式访问入口；v0.62.0 起三级读链、下标结果作接收者与方法结果链也可用，数字下标仍不可用，边界见 §五。
 
-不做：流式解析、JSON Schema 校验、路径查询 API、把 JSON 语义内建进 CT 语言层。
+不做：流式解析、JSON Schema 校验、路径查询 API、把 JSON 语义内建进 Ct 语言层。
 
 ## 二、类型定义（强制写法）
 
@@ -70,7 +70,7 @@ pub struct JsonNode {
 
 ### 2.2 泛型必须写类型实参
 
-裸 `Map *` / `Vec *` 在 CT 侧放行、C 侧报 `unknown type name`。所有容器类型必须写全实参，如 `Map<Str, int> *index`、`JsonObj *obj`、`JsonArr *arr`。
+裸 `Map *` / `Vec *` 在 Ct 侧放行、C 侧报 `unknown type name`。所有容器类型必须写全实参，如 `Map<Str, int> *index`、`JsonObj *obj`、`JsonArr *arr`。
 
 ### 2.3 对象与数组容器
 
@@ -127,7 +127,7 @@ impl JsonRef {
 - 单层与多级读链都可用（v0.62.0：`v["a"]["b"]["c"]` 在声明初始化/赋值/return 位置均可，见 §五）；写链仍不可用（JSON-6）。
 - 键强制 `Str`（Q-1 裁定 A）：`get` 内部把传入的 `char *` 立即转成 `Str` 查找，临时 `Str` 由 `get` 释放；不把 `char *` 存进容器。
 - **协议例外（已确认）**：Q-1 要求「传 `char *` 是编译错误」，但 v0.53.0 的下标协议把字面量按 `char *` 传给 `get`。若 `get` 声明为 `Str`，`v["k"]` 在 C 层报 `passing 'char[2]' to parameter of incompatible type 'struct Str'`（实测）。因此 `get(char *)` 是唯一的 `char *` 入口，只作协议适配；其余键 API 一律收 `Str`，并在文档中明示为例外而非遗漏。
-- **键类型的诊断来自 C 层（实测顺序）**：调用 `json_member(v, "k")` 时，CT 先报 `type mismatch: 'json_member' argument 2: expected 'struct Str', got 'char *'`，这是一条 **warning**，构建继续；随后 C 编译器报 `passing 'char[2]' to parameter of incompatible type 'struct Str'` 并让构建失败。也就是说拦住 `char *` 键的是 cc 的类型检查，不是 CT 的键类型检查；不要把这条 warning 当作已拦截。
+- **键类型的诊断来自 C 层（实测顺序）**：调用 `json_member(v, "k")` 时，Ct 先报 `type mismatch: 'json_member' argument 2: expected 'struct Str', got 'char *'`，这是一条 **warning**，构建继续；随后 C 编译器报 `passing 'char[2]' to parameter of incompatible type 'struct Str'` 并让构建失败。也就是说拦住 `char *` 键的是 cc 的类型检查，不是 Ct 的键类型检查；不要把这条 warning 当作已拦截。
 
 ### 3.3 写：字符串键下标
 
@@ -152,7 +152,7 @@ impl JsonRef {
 
 ### 3.4 数字下标：0.1.0 只提供 `get_idx`（Q-2 裁定 A）
 
-**`v[0]` 在 0.1.0 不支持**：v0.53.0 的用户类型下标协议只覆盖单层字符串键；`v[0]` 会被展开成 `get(0)`，其中 `0` 作为空 `char *` 键传入。实测 `v[0]` **编译通过并静默返回空句柄**（不报错、不崩溃），这不是数字访问。已向 CT 提需求，方向是将来 `v[i]` 成立。
+**`v[0]` 在 0.1.0 不支持**：v0.53.0 的用户类型下标协议只覆盖单层字符串键；`v[0]` 会被展开成 `get(0)`，其中 `0` 作为空 `char *` 键传入。实测 `v[0]` **编译通过并静默返回空句柄**（不报错、不崩溃），这不是数字访问。已向 Ct 提需求，方向是将来 `v[i]` 成立。
 
 0.1.0 的数组读入口：
 
@@ -165,7 +165,7 @@ pub int json_arr_len(JsonRef v);   // 不是数组时返回 -1
 
 - 返回第 `i` 个元素的句柄；元素为 `null` 时返回有效句柄，`json_tag` 为 `JSON_TAG_NULL`。
 - `i < 0`、`i >= len`、非数组：返回 `p == NULL` 的空句柄，不崩、不分配；越界与缺失同值，长度先查 `json_arr_len`。
-- 过渡方案：CT 支持用户类型数字下标后切换到 `v[i]`，届时 `get_idx` 是否保留另行决定。
+- 过渡方案：Ct 支持用户类型数字下标后切换到 `v[i]`，届时 `get_idx` 是否保留另行决定。
 - 数组写入口 0.1.0 只给两个（Q-2 已定）：
   - `set_idx(int i, JsonRef v)`：只覆盖已存在的下标；`i < 0` 或 `i >= len` 返回 `JSON_ERR_RANGE`，**不自动扩容**；成功时释放旧值这份引用。
   - `push(JsonRef v)`：追加到末尾。
