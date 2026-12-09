@@ -23,6 +23,10 @@
 
 - 共享包库身份：`publisher = ct`、`ns-root = src`（与所有历史 tag 一致）；tag `v0.6.1` 供 ct-pkg/index 收录。
 
+### Fixed
+
+- **JSON-23**：`json_decode` 拒绝非空 `JsonTree`，消除重复 decode 覆盖旧根造成的泄漏。
+
 ## 0.6.0 — 2026-11-17（PH-6 收口）
 
 ### Added
