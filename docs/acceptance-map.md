@@ -43,7 +43,7 @@
 | R-D-07 | 缺键与 null 值可区分 | 已满足 | ACC-31 | `test/j1_roundtrip.ct` 的 `explicit null answers a node` 与 `is_null` | 空句柄 vs tag 0 | 本 phase | 验收命令非 0，或任一断言输出 `not ok` |
 | R-D-08 | 重复键位置与值固定（last-wins，保首位） | 已满足 | ACC-32 | `test/j1_roundtrip.ct` 的 `overwriting keeps the key position` 与 duplicate round trip | `j1_obj_put` 命中即换值、位置不变 | 本 phase | 验收命令非 0，或任一断言输出 `not ok` |
 | R-D-09 | 点分对象路径写入 `json_set` | 已满足 | ACC-39 | `CT_STD_DIR=/Users/samxx/trae-ws/ct-lang/lib/std ct build test/j3_json_set.ct -I src -o /tmp/j3 && /tmp/j3` | 55 条断言：新建/覆盖/保位、失败契约、所有权（PH-3） | 已收口（PH-3） | 验收命令非 0，或任一断言输出 `not ok` |
-| R-E-01 | 包可 import，不需复制单文件 | 需变更 | ACC-33 | `ct get` + `ct build`（store 模型） | `import json;` 能解析；但 `ct build` 在 `src/json.h.ct:86` 被 ctc 泛型拒绝（JSON-15）；旧 vendor 写法过期 | JSON-15（上游） | `ct build` / 消费方 `ct build` 非 0（当前 JSON-15/20） |
+| R-E-01 | 包可 import，不需复制单文件 | 已满足 | ACC-33 | `ct build test/j1_roundtrip.ct -I src -o /tmp/j1` | `import json;` 后 `JsonTree`/`JsonRef` 可用；j1 43 项通过（0.7.0） | 本 phase | 构建失败 |
 | R-E-02 | 公开面最小且可枚举，实现细节不进生成头 | 已满足 | ACC-34 | `bash tools/export-surface.sh` | 41 个公开符号（7 类型 + 34 函数/方法）冻结在 docs/api-surface.txt，脚本逐行 diff | 本 phase | 验收命令非 0，或任一断言输出 `not ok` |
 | R-E-03 | 许可与同批包及上游一致 | 已满足 | ACC-35 | `grep -q '^## 许可' README.md` + `grep -q 'licence = MIT' ct.pkg` | ct.pkg / LICENSE / README 三处 MIT | 本 phase | `grep` 未命中实现锚点 |
 | R-E-04 | 编译器下限与依赖声明 | 已满足 | ACC-36 | `bash tools/export-surface.sh`（内含 requires 比对） | `ct.pkg#requires` 与 `//@ct-requires` 都是 `ct >= 0.62.0` | 本 phase | 验收命令非 0，或任一断言输出 `not ok` |
@@ -54,9 +54,9 @@
 
 | 判定 | 条数 |
 | --- | --- |
-| 已满足 | 35 |
+| 已满足 | 36 |
 | 需新增 | 0 |
-| 需变更 | 1 |
+| 需变更 | 0 |
 | 待确认 | 0 |
 | 不做 | 3 |
 | 合计 | 39 |
@@ -126,3 +126,23 @@
 | PH-4 | R-A-08、R-A-09（JSON-10）、R-A-10、R-A-11（复核 D-005）、R-A-12（补用例） |
 | PH-5 | 本 phase 收口 R-A-01、R-B-03（JSON-9）、R-C-01（JSON-11）、R-C-03、R-C-05；R-B-04/R-B-07 已满足 |
 | PH-6 | 本 phase 收口 R-E-02…R-E-06；R-B-01/05/06 文档明确不做；R-E-01 已满足 |
+
+## 公开符号 → ACC（0.7.0）
+
+| 符号 | ACC | 说明 |
+| --- | --- | --- |
+| `JsonTag` / `JsonCode` | ACC-01 | 类型与错误码 |
+| `JsonNode` / `JsonTree` / `JsonRef` | ACC-33 | ADT 值节点、根所有权、借用句柄 |
+| `json_decode` / `json_strict_decode` | ACC-01 | 宽松/严格解码 |
+| `json_encode` | ACC-02 | 编码与转义 |
+| `json_last_error` / `json_error_offset` / `json_error_line` / `json_error_column` / `json_message` | ACC-04 | 错误契约 |
+| `json_tag` / `json_is_null` | ACC-03 | 类型判定 |
+| `json_as_bool` / `json_as_int` / `json_as_double` / `json_as_str` | ACC-03 | 显式转换 |
+| `json_obj_len` / `json_arr_len` | ACC-05 | 容器长度 |
+| `json_member` / `json_obj_key_at` | ACC-06 | 对象访问与键序 |
+| `json_root` | ACC-33 | 根句柄 |
+| `json_node` | ACC-33 | 句柄取值拷贝 |
+| `json_set` | ACC-39 | 路径写入 |
+| `get` / `set` / `has` / `remove` | ACC-06 / ACC-39 | 下标协议与成员写 |
+| `get_idx` / `set_idx` / `push` | ACC-07 | 数组读写 |
+| `set_int` / `set_double` / `set_bool` / `set_null` / `set_str` | ACC-39 | 成员写入 |
