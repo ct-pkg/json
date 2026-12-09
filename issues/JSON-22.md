@@ -1,6 +1,6 @@
 ---
 id: JSON-22
-status: open
+status: fixed
 priority: P0
 owner: 上游 ct（`.h.ct` 泛型实例发射顺序）
 created: 2026-12-02
@@ -131,3 +131,8 @@ ct build uf4.ct -I . -o uf4   # 期望 rc=0
 ```
 
 修复后回到 PH-7 T2，按卡面 `verify` 重新取红/绿。
+
+## 处置（2026-12-09）
+
+`ct v1.5.0` 下按 D-008 的 `pub enum` ADT + `Vec<JsonNode>` / `Map<String,JsonNode>`
+导出可构建（PH-7 T2 `919a8b2`）；j1/j3/j4/j5 全绿。JSON-22 不再阻断。

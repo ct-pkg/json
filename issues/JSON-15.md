@@ -1,6 +1,6 @@
 ---
 id: JSON-15
-status: open
+status: fixed
 priority: P0
 owner: 上游 ct（ctc/L0）+ 本包登记
 created: 2026-11-17
@@ -115,3 +115,9 @@ $ echo $?
 即 `.h.ct` 不能再 `#include`，需要把实现拆到 `.m.ct` 并配 shim；此前的
 `expected a field name`（ctc 泛型）被这条新规则取代。干净 v0.4.0/v0.5.0/HEAD
 仍全部复现，`g3/g4/g7` 仍红。消费链与仓库自身构建要等该结构改造或上游放宽。
+
+## 处置（0.7.0）
+
+PH-7 T2 按 D-008 把 `JsonNode` 改为 ADT、删除 `#include`/引用计数/C 边界（`919a8b2`）。
+`ct v1.5.0` 下 `ct build test/j1_roundtrip.ct -I src` 43 项全绿；tag `v0.7.0` 的
+`ct get` + 消费方 `ct build` + `ct verify` 也通。旧 ctc 泛型/严格 C 边界断点不再适用。

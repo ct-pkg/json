@@ -400,7 +400,7 @@ g5)
 
     tasklist="/tmp/ctjson_g5_tasks.txt"
     : > "$tasklist"
-    for card in "$pkg"/docs/phases/PH-*/card.md; do
+    for card in "$pkg"/docs/phases/PH-*/card.md "$pkg"/docs/phases/v0-PH-*/card.md; do
         [ -f "$card" ] || continue
         # 草案卡未派工，不要求红证；与 spec.py 的 is_draft 口径一致。
         grep -qxF -- '- status: draft' "$card" && continue
@@ -567,8 +567,8 @@ g8)
                 if [ "$n_minor" -ne "$((o_minor + 1))" ] || [ "$n_patch" -ne 0 ]; then
                     printf 'commit %s phase version must be MINOR+1 and PATCH 0 (V-1)\n' "$c" >&2; bad=1; continue
                 fi
-                card="docs/phases/PH-$n_minor/card.md"
-                if ! git -C "$pkg" show "$c:$card" 2>/dev/null | grep -qxF -- '- 状态：closed'; then
+                card="$(git -C "$pkg" ls-tree -r --name-only "$c" docs/phases 2>/dev/null | grep -E "docs/phases/(v[0-9]+-)?PH-$n_minor/card.md$" | head -n 1)"
+                if [ -z "$card" ] || ! git -C "$pkg" show "$c:$card" 2>/dev/null | grep -qxF -- '- 状态：closed'; then
                     printf 'commit %s moves MINOR without closing %s (V-1)\n' "$c" "$card" >&2; bad=1; continue
                 fi
                 if ! printf '%s\n' "$body" | grep -q "PH-$n_minor"; then
@@ -591,10 +591,10 @@ g8)
     done
     [ "$bad" -eq 0 ] || fail "version move check failed"
 
-    for card in "$pkg"/docs/phases/PH-*/card.md; do
+    for card in "$pkg"/docs/phases/PH-*/card.md "$pkg"/docs/phases/v0-PH-*/card.md; do
         [ -f "$card" ] || continue
         grep -qxF -- '- 状态：closed' "$card" || continue
-        n="$(sed -n 's/^- 编号：PH-\([0-9][0-9]*\)$/\1/p' "$card" | head -n 1)"
+        n="$(sed -n 's/^- 编号：\(v[0-9][0-9]*-\{0,1\}\)\{0,1\}PH-\([0-9][0-9]*\)$/\2/p' "$card" | head -n 1)"
         [ -n "$n" ] || fail "$card: closed card without a valid 编号"
         want="v0.$n."
         tag="$(git -C "$pkg" tag --list "v0.$n.*" | head -n 1)"

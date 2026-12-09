@@ -96,3 +96,9 @@ $ echo $?
   因此原「已修复」的验证不再可复现。
 
 结论：**JSON-4 未闭合**，等 JSON-15（上游 ctc 泛型或本包公共头去泛型重构）解决后重验。
+
+## 0.7.0 复核（2026-12-09）
+
+`git archive v0.7.0` → 临时工程 `ct get` → `ct build main.ct` → `ct verify` 全通：
+`ct/json 0.7.0` 落 store，`import json;` 可编译运行，`ct verify` 2 packages。旧 `#include`/
+引用计数断点由 PH-7 T2 的 ADT 重写解除。
