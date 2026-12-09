@@ -32,5 +32,5 @@ Process ...: 15 leaks for 1248 total leaked bytes.
 ## 处置（fixed）
 
 `json_decode` 现在要求传入空 `JsonTree`；非空树直接返回 `JSON_ERR_TYPE`，不再覆盖旧根，
-从源头消除“覆盖时不 drop 旧根”的泄漏。`leaks --atExit` 重复 decode 探针 0 leak。
+从源头消除“覆盖时不 drop 旧根”的泄漏（修复提交 `47de55b`）。`leaks --atExit` 重复 decode 探针 0 leak。
 
