@@ -2,6 +2,17 @@
 
 项目产品版本见 `ct.pkg#version`。本文件按生成块 §6.7 记录版本：`MINOR` 与 phase 同步，`PATCH` 与 fix 同步；fix 不打 tag，phase 收口时打 annotated tag。
 
+## 0.7.0 — 2026-12-09（v0-PH-7 收口）
+
+### Changed
+
+- `JsonNode` 改为 `pub enum` ADT；`JsonTree` 持有根值，`JsonRef` 变为树内借用句柄。
+- 数组/对象改用内建 `Vec<JsonNode>` / `Map<String,JsonNode>`；对象顺序与 last-wins 由 `Map` 提供。
+- 删除指针 + 引用计数 + C 边界：无 `#include`、无 `malloc/free`、无 shim、无 arena。
+- 整数/浮点文本与解析、UTF-8 校验/编码、字符串工具复用 `std::num` / `std::math` / `std::utf8` / core 入口。
+- `json.ct` / `json.expected.out` 退役到 `attic/legacy-json-0.1.0/`；`g3` 改为 j1 + j3/j4/j5 + perf_20k。
+- 公开面缩为 38 个符号；README、API 清单、验收映射同步。
+
 ## 0.6.1 — 2026-11-18
 
 ### Fixed

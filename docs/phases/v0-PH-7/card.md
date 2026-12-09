@@ -5,8 +5,8 @@
 - phase 目录：`docs/phases/v0-PH-7/`
 - version-minor：7
 - 规范版本：2.0.0
-- 状态：open
-- status: open
+- 状态：closed
+- status: closed
 - criteria-sha256：c145e076f8e5431ab6cb8f6a50f23a1447d3f7b9e45b93bf8c3823a442a52440
 - tasks-sha256：fa2ba3daf56feaf7ac6feabef4f90397e6f823f7b592fe7f18c0657691356897
 
@@ -145,3 +145,11 @@
 3. 每个 issue 只有一个去向：本 phase 修 / 未来 phase / 拒绝并写理由。
 4. 打 annotated tag `v0.7.0` 并推送；分支推送仍须用户指令。
 5. 写 `reviews/closeout-v0-PH-7.md`；更新 `docs/session-map.md`。
+
+## 10. 收口记录（2026-12-09）
+
+- T1 golden 退役已提交（`6fb4faf`）；T2/T3/T4/T6 以同一 ADT 重构落地（红证 `2a3a95b`，实现 `919a8b2`），
+  T3/T4/T6 因与 T2 不可分割而合并登记 `no-test:`，见 `docs/evidence/red-proofs.md`。
+- T5a `59872bd`、T5b `160be6a`；导出面 38 符号，README/snippets 同步。
+- E-P7-1…E-P7-8 全部通过，原始输出见 [reviews/closeout-v0-PH-7.md](../../../reviews/closeout-v0-PH-7.md)。
+- 版本 `0.7.0`，tag `v0.7.0`。

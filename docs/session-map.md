@@ -39,3 +39,4 @@
 | T6 STD 复用，先红证（E-P7-8） | `[ct-json] v0-PH-7 · ct v1.5.0 ADT 值节点树迁移` | DEV | v0-PH-7 |
 | T5a 导出面与验收映射（E-P7-5） | `[ct-json] v0-PH-7 · ct v1.5.0 ADT 值节点树迁移` | DEV | v0-PH-7 |
 | T5b README 同步树 API（E-P7-5） | `[ct-json] v0-PH-7 · ct v1.5.0 ADT 值节点树迁移` | DEV | v0-PH-7 |
+| 2026-12-09 | v0-PH-7 收口：ADT 值节点、JsonTree/JsonRef、STD 复用、golden 退役；`v0.7.0` | [closeout-v0-PH-7.md](../reviews/closeout-v0-PH-7.md) |

@@ -5,8 +5,8 @@
 
 | 项 | 值 |
 | --- | --- |
-| 当前版本 | `0.6.1`（落点见 `AGENTS.md` 的 `版本落点`） |
-| 当前 phase | **PH-6 已收口**（2026-11-17，`v0.6.0`）；**v0-PH-7 已定稿，待 EDITOR 派工**（目标 `0.7.0`） |
+| 当前版本 | `0.7.0`（落点见 `AGENTS.md` 的 `版本落点`） |
+| 当前 phase | **v0-PH-7 已收口**（2026-12-09，`v0.7.0`）；PH-6 已收口（`v0.6.0`） |
 | 门禁入口 | `bash tools/check.sh <g0…g9|all>` |
 | 消费方式 | `ct get`（store + `ct.lock`，无 `vendor/`）；`ct v1.5.0` + `ct/std 0.28.0` 下，旧 `src/json.h.ct` 仍断在 `Str` 字段/`.data`/C 边界（JSON-15），T2 按 D-008 重写为 ADT |
 
@@ -17,11 +17,11 @@
 | g0 | 可运行 | `spec.py g0`（受控小节 11 项、两份正文指纹、版本落点）+ session-map + `ct pkg check` |
 | g1 | 可运行 | 需求编号、无待定项、phase 卡十项与冻结摘要（无卡时只报 note） |
 | g2 | 可运行 | 验收映射 39 条 R-*、39 个 ACC、34 个公开符号；2.0 列 `编号/验收方式/失败判定`；负例删行/删公开符号即红 |
-| g3 | 可运行（当前红） | 缺 `构建测试命令`；代码仍受 JSON-15 阻塞 |
-| g4 | 可运行（当前红） | `g4-anchors` 385 条存量死链（D-5）；snippets 受 JSON-15 阻塞 |
+| g3 | 可运行 | j1/j3/j4/j5/perf_20k 全绿 |
+| g4 | 可运行 | 6 snippets + 2 fail 样本；doc-size/anchor/version 绿 |
 | g5 | 可运行 | 22 个任务红证登记、baseline 祖先、门禁负例覆盖；2.0 列 `命令/期望结果` |
 | g6 | 可运行 | issue 台账：front-matter `status` + `## 台账字段`（编号/状态/写者角色/落点），2.0 八词 |
-| g7 | 可运行（当前红） | ASan 构建受 JSON-15 阻塞；本平台不支持 `detect_leaks` |
+| g7 | 可运行 | 密钥扫描/清单一致；本平台不支持 `detect_leaks` |
 | g8 | 可运行（部分 skip） | 基线后的版本移动、phase 冻结、收口 tag；缺 `docs/version.txt`，`g8-version` skip |
 | g9 | 可运行 | `spec.py g9`（受控小节指纹 vs `methodology/` 两份正文；节号引用可解析） |
 

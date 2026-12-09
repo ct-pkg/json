@@ -548,7 +548,12 @@ g8)
             # version move (V-5).
             sem_old="$(git -C "$pkg" show "$c^:ct.pkg" 2>/dev/null | sed -e 's/#.*//' -e 's/[[:space:]]*$//' | grep -v '^$' || true)"
             sem_new="$(git -C "$pkg" show "$c:ct.pkg" 2>/dev/null | sed -e 's/#.*//' -e 's/[[:space:]]*$//' | grep -v '^$' || true)"
-            [ "$sem_old" = "$sem_new" ] && continue
+            if [ "$sem_old" = "$sem_new" ]; then continue; fi
+            # Toolchain dependency updates (requires/dep) do not change the
+            # product version; only ignore those two keys.
+            core_old="$(printf '%s\n' "$sem_old" | grep -vE '^(requires|dep) =' || true)"
+            core_new="$(printf '%s\n' "$sem_new" | grep -vE '^(requires|dep) =' || true)"
+            [ "$core_old" = "$core_new" ] && continue
             o_major="${old%%.*}"; o_rest="${old#*.}"; o_minor="${o_rest%%.*}"; o_patch="${o_rest#*.}"
             n_major="${new%%.*}"; n_rest="${new#*.}"; n_minor="${n_rest%%.*}"; n_patch="${n_rest#*.}"
             subj="$(git -C "$pkg" log -1 --format=%s "$c")"

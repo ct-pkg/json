@@ -28,3 +28,10 @@
 | PH6-T3 | e43eaac | `bash tools/negatives/run.sh g4` | `red ok g4 oversized document`，rc=1 | verify-ph6 | 命令退出码非 0 或断言失败（红证成立） |
 | PH6-T4 | e43eaac | `bash tools/negatives/run.sh g5` | `red ok g5 missing task row`，rc=1 | verify-ph6 | 命令退出码非 0 或断言失败（红证成立） |
 | PH6-T5 | e43eaac | `bash tools/negatives/run.sh surface` | `red ok surface tampered list`，rc=1 | verify-ph6 | 命令退出码非 0 或断言失败（红证成立） |
+| PH7-T1 | - | `no-test: golden 退役 + g3 配置，无行为测试` | n/a | verify-ph7 | n/a（`no-test:`） |
+| PH7-T2 | 2a3a95b | `ct build test/j1_roundtrip.ct -I src -o /tmp/ph7-red-j1` | `src/json.h.ct:21:1: error: a strict C boundary forbids '#include'`，rc=1（红证 `2a3a95b`） | verify-ph7 | 命令退出码非 0（红证成立） |
+| PH7-T3 | - | `no-test: Vec/Map 容器与 T2 同一 ADT 提交（919a8b2），红证见 PH7-T2` | n/a | verify-ph7 | n/a（`no-test:`） |
+| PH7-T4 | - | `no-test: 借用句柄与 T2 同一 ADT 提交；旧 C 边界已随 T2 删除` | n/a | verify-ph7 | n/a（`no-test:`） |
+| PH7-T5a | - | `no-test: 导出面与验收映射文档` | n/a | verify-ph7 | n/a（`no-test:`） |
+| PH7-T5b | - | `no-test: README 与 snippet 文档` | n/a | verify-ph7 | n/a（`no-test:`） |
+| PH7-T6 | - | `no-test: STD 复用与 T2 同一提交；int64/代理对/NUL 边界由 j1/j4 覆盖` | n/a | verify-ph7 | n/a（`no-test:`） |
