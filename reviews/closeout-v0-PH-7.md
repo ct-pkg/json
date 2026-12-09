@@ -3,7 +3,7 @@
 - phase：v0-PH-7（CT v1.5.0 值节点树迁移）
 - 日期：2026-12-09
 - 版本：`0.7.0`（MINOR=7，PATCH=0）
-- tag：`v0.7.0`（annotated）
+- tag：`v0.7.0`（annotated，指向最终收口提交；此前提前打的同名 tag 已撤销后重打）
 - 卡片：[docs/phases/v0-PH-7/card.md](../docs/phases/v0-PH-7/card.md)
 
 ## 1. 退出判据
@@ -73,11 +73,15 @@ ok   g9: 规范锚定 ...
 | T1 | `6fb4faf` | golden 退役，g3 换基线 |
 | T2 红证 | `2a3a95b` | 新测试先行；旧 src 构建失败 |
 | T2/T3/T4/T6 | `919a8b2` | ADT 值节点、Vec/Map、借用句柄、STD 复用同一重构 |
+| T3 红证 | - | `no-test:`：容器替换行为不变，旧/新实现同一行为测试均通过，无真红 |
+| T4 红证 | `2a3a95b` | 旧 src 命中 `#include`，E-P7-4 rc=1；新 src rc=0 |
+| T6 红证 | - | `no-test:`：旧手写转换器在 v1.5.0 strict C boundary 下无法构建；四组边界由 j1/j4 覆盖 |
 | T5a | `59872bd` | 导出面 38 符号 + 验收映射 |
 | T5b | `160be6a` | README/snippets 同步 |
 
-> 偏差：T3/T4/T6 与 T2 共用同一 ADT 重构，无法拆成可独立编译的中间态；三项在红证表登记 `no-test:`
-> 并说明原因，最终验收由 E-P7-1/2/4/8 覆盖。这是本 phase 唯一的任务切分偏差。
+> 偏差：T3/T4/T6 与 T2 共用同一 ADT 重构，无法拆成可独立编译的中间态。T4 已在旧 src 上取得
+> 判据红证；T3（行为不变的容器替换）与 T6（旧转换器在当前工具链无法构建）按卡 §6 登记
+> `no-test:` 并写明原因。最终验收由 E-P7-1/2/4/8 覆盖。
 
 ## 4. 版本四项
 
@@ -90,6 +94,7 @@ ok   g9: 规范锚定 ...
 
 ## 5. 未覆盖
 
-- 本平台 `detect_leaks` 不可用；泄漏以 `leaks --atExit` 抽查，`JsonTree` 简单树 0 leak，复杂写回仍有少量
-  Map/String 头未释放，单独立项（JSON-23）跟进，不阻断本 phase 的 API/测试验收。
+- 本平台 `detect_leaks` 不可用；`leaks --atExit` 抽查：单次 decode/encode/json_set 为 0 leak；
+  同一 `JsonTree` 被反复 decode 覆盖时仍有 Map 头泄漏（编译器未在覆盖时 drop 旧根），已立 JSON-23，
+  作为 post-phase 单独修复，不冒充本 phase 已解决。
 - 未做跨平台/CI/fuzz。
