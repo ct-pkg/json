@@ -1,0 +1,17 @@
+/* write: build an object and encode it. */
+import json;
+import std::io::Stdout;
+
+int main(void)
+{
+    JsonTree t = {};
+    char *text = "{}";
+    if (json::json_decode(text, Str::from_char_str(text).len, &t) != JSON_OK) return 1;
+    JsonRef r = json::json_root(&t);
+    r.set_str(Str::from_char_str("name"), "ct-json", 7);
+    r.set_int(Str::from_char_str("version"), 7);
+    r.set_bool(Str::from_char_str("stable"), 1);
+    String out = json::json_encode(r);
+    std::io::Stdout.write_line(out.cstr());
+    return 0;
+}

@@ -1,0 +1,15 @@
+/* path_set: create a nested member with json_set. */
+import json;
+import std::io::Stdout;
+
+int main(void)
+{
+    JsonTree t = {};
+    char *text = "{\"user\":{\"name\":\"ct\"}}";
+    if (json::json_decode(text, Str::from_char_str(text).len, &t) != JSON_OK) return 1;
+    JsonRef r = json::json_root(&t);
+    if (json::json_set(r, Str::from_char_str("user.age"), JsonNode.JNum("", 1, 3, 0.0)) != JSON_OK) return 2;
+    String out = json::json_encode(r);
+    std::io::Stdout.write_line(out.cstr());
+    return 0;
+}

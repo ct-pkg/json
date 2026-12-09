@@ -1,0 +1,19 @@
+/* read: decode an object and read a string/array. */
+import json;
+import std::io::Stdout;
+
+int main(void)
+{
+    JsonTree t = {};
+    char *text = "{\"name\":\"ct\",\"tags\":[\"json\",\"ct\"]}";
+    { JsonTree w = {}; json::json_set(json::json_root(&w), Str::from_char_str("warm"), JsonNode.JNull()); }
+    if (json::json_decode(text, Str::from_char_str(text).len, &t) != JSON_OK) return 1;
+    JsonRef r = json::json_root(&t);
+    String name = json::json_as_str(json::json_member(r, Str::from_char_str("name")));
+    std::io::Stdout.write_line(name.cstr());
+    JsonRef tags = json::json_member(r, Str::from_char_str("tags"));
+    JsonRef first = tags.get_idx(0);
+    String tag = json::json_as_str(first);
+    std::io::Stdout.write_line(tag.cstr());
+    return 0;
+}

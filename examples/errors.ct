@@ -1,0 +1,17 @@
+/* errors: report a parse error with line/column. */
+import json;
+import std::io::Stdout;
+import std::num::Num;
+
+int main(void)
+{
+    JsonTree t = {};
+    char *text = "{\"a\":}";
+    int rc = json::json_decode(text, Str::from_char_str(text).len, &t);
+    if (rc == JSON_OK) return 1;
+    std::io::Stdout.write_line(json::json_message(rc));
+    char buf[32];
+    json::json_error_line().to_str(buf, 32);
+    std::io::Stdout.write_line(buf);
+    return 0;
+}
