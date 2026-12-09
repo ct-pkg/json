@@ -192,6 +192,54 @@ int main(void)
     }
 
     {
+        JsonTree t = {};
+        JsonRef r;
+        rc = dec("9223372036854775807", &t);
+        tp.check_eq_int(rc, JSON_OK, "int64 max decodes");
+        r = json::json_root(&t);
+        iv = 0;
+        tp.check_true(json::json_as_int(r, &iv) == JSON_OK && iv == 9223372036854775807, "int64 max reads");
+    }
+    {
+        JsonTree t = {};
+        JsonRef r;
+        rc = dec("-9223372036854775808", &t);
+        tp.check_eq_int(rc, JSON_OK, "int64 min decodes");
+        r = json::json_root(&t);
+        iv = 0;
+        tp.check_true(json::json_as_int(r, &iv) == JSON_OK && iv == -9223372036854775807 - 1, "int64 min reads");
+    }
+    {
+        JsonTree t = {};
+        JsonRef r;
+        rc = dec("\"\\uD83D\\uDE00\"", &t);
+        tp.check_eq_int(rc, JSON_OK, "surrogate pair decodes");
+        r = json::json_root(&t);
+        tp.check_true(json::json_as_str(r).len == 4, "surrogate pair is four UTF-8 bytes");
+        out = json::json_encode(r);
+        tp.check_true(out.len == 6, "surrogate pair encodes");
+    }
+    {
+        JsonTree t = {};
+        JsonRef r;
+        rc = dec("0.1", &t);
+        tp.check_eq_int(rc, JSON_OK, "shortest double decodes");
+        r = json::json_root(&t);
+        out = json::json_encode(r);
+        tp.check_true(eq(out, "0.1"), "parsed double keeps source text");
+    }
+    {
+        JsonTree t = {};
+        JsonRef r;
+        rc = dec("{}", &t);
+        tp.check_eq_int(rc, JSON_OK, "decode empty object for double");
+        r = json::json_root(&t);
+        tp.check_eq_int(json::json_set(r, Str::from_char_str("d"), JsonNode.JNum("", 2, 0, 0.1)), JSON_OK, "set program double");
+        out = json::json_encode(r);
+        tp.check_true(eq(out, "{\"d\":0.1}"), "shortest double encodes");
+    }
+
+    {
         int failed;
         failed = tp.report();
         if (failed == 0) std::io::Stdout.write_line("all checks passed");

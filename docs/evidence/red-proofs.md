@@ -34,4 +34,4 @@
 | PH7-T4 | 2a3a95b | `! grep -q '#include' src/json.h.ct && ... && test ! -e src/json.shim.h` | 旧 src 命中 `#include`，rc=1（红证 `2a3a95b`） | verify-ph7 | 命令退出码非 0（红证成立） |
 | PH7-T5a | - | `no-test: 导出面与验收映射文档` | n/a | verify-ph7 | n/a（`no-test:`） |
 | PH7-T5b | - | `no-test: README 与 snippet 文档` | n/a | verify-ph7 | n/a（`no-test:`） |
-| PH7-T6 | - | `no-test: 旧手写转换器在 v1.5.0 strict C boundary 下无法构建，取不到转换器真红；四组边界（int64 极值/最短 double/代理对/NUL）由 j1/j4 覆盖` | n/a | verify-ph7 | n/a（`no-test:`） |
+| PH7-T6 | - | `no-test: 旧手写转换器在 v1.5.0 strict C boundary 下无法构建，取不到转换器真红；四组边界（int64 极值/最短 double/代理对/NUL）已进 j1 的 60 项断言` | n/a | verify-ph7 | n/a（`no-test:`） |

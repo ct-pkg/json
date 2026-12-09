@@ -10,7 +10,7 @@
 
 | 判据 | 结果 | 证据 |
 | --- | --- | --- |
-| E-P7-1 j1 strict 构建/运行 | 通过（43 checks, 0 failures） | §2.1 |
+| E-P7-1 j1 strict 构建/运行 | 通过（60 checks, 0 failures） | §2.1 |
 | E-P7-2 j3/j4/j5/perf | 通过（14/13/17 项；perf rc=0） | §2.1 |
 | E-P7-3 g3 绿且不构建 `json.ct` | 通过 | §2.2 |
 | E-P7-4 无旧特性/C 边界 | 通过 | §2.2 |
@@ -25,7 +25,7 @@
 
 ```console
 $ ct build test/j1_roundtrip.ct -I src -o /tmp/j1 && /tmp/j1
-43 checks, 0 failures
+60 checks, 0 failures
 all checks passed
 
 $ ct build test/j3_json_set.ct -I src -o /tmp/j3 && /tmp/j3
