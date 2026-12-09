@@ -967,6 +967,23 @@ pub void set(char *key, JsonNode value)
     j1_obj_put(*self, Str::from_char_str(key), value);
 }
 
+pub void set(int i, JsonNode value)
+{
+    if (self->p == 0) return;
+    match (*self->p) {
+        JsonNode.JArr(items) => {
+            if (i < 0 || i >= items.len()) return;
+            items.set(i, value);
+            *self->p = JsonNode.JArr(items);
+        }
+        JsonNode.JNull() => { }
+        JsonNode.JBool(b) => { }
+        JsonNode.JNum(lit, kind, i2, d) => { }
+        JsonNode.JStr(s) => { }
+        JsonNode.JObj(fields) => { }
+    }
+}
+
 pub void remove(Str key)
 {
     if (self->p == 0) return;
@@ -999,6 +1016,11 @@ pub int has(Str key)
 pub JsonRef get(char *key)
 {
     return json_member(*self, Str::from_char_str(key));
+}
+
+pub JsonRef get(int i)
+{
+    return json_at(*self, i);
 }
 
 pub JsonRef get_idx(int i)

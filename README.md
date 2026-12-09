@@ -64,8 +64,8 @@ String out = json_encode(root);           // 树由 JsonTree 自动释放
 | `json_tag` / `json_is_null` | 类型判别 |
 | `json_as_bool` / `json_as_int` / `json_as_double` / `json_as_str` | 显式取值 |
 | `json_obj_len` / `json_arr_len` / `json_member` / `json_obj_key_at` | 容器读取 |
-| `v.get(k)` / `v.set(k, x)` / `v.has(k)` / `v.remove(k)` | 字符串键下标协议 |
-| `v.get_idx(i)` / `v.set_idx(i, x)` / `v.push(x)` | 数组访问与追加 |
+| `v["k"]` / `v[k] = x` / `v.has(k)` / `v.remove(k)` | 字符串键下标协议 |
+| `v[i]` / `v[i] = x` / `v.push(x)` | 数组下标与追加（`get(int)` / `set(int, …)`） |
 | `v.set_str` / `v.set_int` / `v.set_double` / `v.set_bool` / `v.set_null` | 写入辅助 |
 | `json_last_error` / `json_error_offset` / `json_error_line` / `json_error_column` | 最近一次解码错误与位置 |
 | `json_message(code)` | 错误码文案（静态，不释放） |

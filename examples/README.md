@@ -14,5 +14,5 @@ ct build examples/js_style.ct -I src -o /tmp/ex_js && /tmp/ex_js
 - `write.ct`：构造对象并编码。
 - `path_set.ct`：`json_set` 创建嵌套成员。
 - `errors.ct`：打印错误文案与行号。
-- `js_style.ct`：最接近 JavaScript 的写法：`doc["user"]`、`user["name"]`、`tags.get_idx(0)`。
-  Ct v1.5.0 不支持 `doc.user` 属性访问或 `doc["items"][0]` 数字下标；每个下标结果需先绑定到局部变量。
+- `js_style.ct`：JavaScript 风格下标：`doc["user"]["name"]`、`doc["user"]["tags"][0]`、`doc["server"]["port"]`。
+  Ct v1.5.0 支持字符串键与整数下标；`doc.user` 属性语法不支持。嵌套链要先赋给局部变量再作函数实参。
