@@ -1,6 +1,6 @@
 ---
 id: JSON-21
-status: open
+status: superseded
 priority: P2
 owner: 上游 ct/std 0.20.0（包边界）
 created: 2026-11-29
@@ -70,3 +70,7 @@ $ ./p_arena; echo $?
 - `issues/JSON-19.md`（arena 存储方案）
 - `docs/review/ct-1.2-language-assessment.md` §二 #11、§五 #2、§六
 - `issues/JSON-15.md`（本包 `.h.ct` 的同类问题，已在包内用 shim 解决）
+
+## 处置（superseded）
+
+D-007 明确不采用 `std::arena`；`ct/std` 的 arena 边界不再影响本包。由 D-007 取代。

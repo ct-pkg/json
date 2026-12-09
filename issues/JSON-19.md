@@ -1,6 +1,6 @@
 ---
 id: JSON-19
-status: open
+status: superseded
 priority: P1
 owner: 本包（需求 / 数据模型）
 created: 2026-11-22
@@ -109,3 +109,8 @@ $ ct build p_map_with_string_use.ct -o p_map_with_string_use && ./p_map_with_str
 - `docs/review/ct-1.2-language-assessment.md`（1.2.x 能力评估）
 - `docs/spec/ct-json-delivery-backlog.md` 第 5 项（可变 DOM 与边界重构，`deferred`）
 - `docs/status.md`（规范 pin 1.15.0，`g0`/`g9` 红）
+
+## 处置（superseded）
+
+D-007 已裁定值节点模型（原生 `Vec`/`Map`/`String`），JSON-19 的 arena/JsonNode 分工方案作废；
+本条目由 D-007 取代，不再作为待办。

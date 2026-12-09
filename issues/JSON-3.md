@@ -1,6 +1,6 @@
 ---
 id: JSON-3
-status: open
+status: fixed
 priority: P3
 owner: 语言层（上游 ct 诊断分级）
 created: 2026-11-15
@@ -69,3 +69,9 @@ $ echo $?
 ## 本包绕法
 
 无，也不应绕：键只收 `Str` 是裁定结果；这条只影响诊断体验，不影响最终构建结果。
+
+## 复核（ct v1.5.0，2026-12-09）
+
+`ct build` 探针：`char *` 传给 `Str` 形参在 ctc 阶段报
+`type mismatch: expected 'struct Str', got 'char *'`，rc=1——期望行为已满足。
+证据提交/基线：`9279590`。

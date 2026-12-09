@@ -1,6 +1,6 @@
 ---
 id: JSON-20
-status: open
+status: fixed
 priority: P1
 owner: 上游 ct（1.2.x builtin 单元发射）
 created: 2026-11-29
@@ -72,3 +72,8 @@ $ ./p2; echo $?
 - `issues/JSON-19.md`（`Map<String, JsonNode>` 的 P0 闸门）
 - `docs/review/ct-1.2-language-assessment.md` §二 #4、§五 #1
 - `issues/JSON-15.md`（同属 1.x 工具链阻塞，但根因不同：那条是 `.h.ct` 的 `#include`）
+
+## 复核（ct v1.5.0，2026-12-09）
+
+最小探针 `Map<String,int>` 只用 `String` 作键（不再额外用一次 `String`）在 1.5.0 下
+`ct build` rc=0、运行 rc=0；键位漏发内建单元不再复现。基线 `9279590`。

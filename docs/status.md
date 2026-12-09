@@ -38,9 +38,9 @@
 - **代码本体**：旧 `src/json.h.ct` 在 1.5.0 下仍有 `Str` 字段/`.data`/C 边界错误；JSON-15 由 PH-7 T2 按 D-008 的 ADT 模型重写。
 - **JSON-22 已解除**：1.4.1/1.5.0 下导出泛型字段可构建；P-4 b1/b9 复跑 rc=0。T2 不再按 `blocked-by: JSON-22` 停红。
 - **D-008 已落**：`JsonNode` 改用 `pub enum` + `match`，`JsonTree` 持根值；D-007 判决 1 被修订，其余不变。
-- **上游 JSON-20**：`Map<String,V>` 键位-only 仍 rc=1；PH-7 不依赖键位-only，若出现按 `blocked-by` 停在红证。
+- **上游 JSON-20**：v1.5.0 复核已修复（`Map<String,int>` 键位-only rc=0），条目置 fixed。
 - **门禁欠账**：`g3` 缺 `构建测试命令`；`g4` 385 条死链（D-5）；`g8-version` 缺 `docs/version.txt`（W1.3d / g8 提案）。
-- **角色**：JSON-3 待 REV（D-1）；JSON-19/21 待 REQ 落 `superseded` / 关闭。
+- **角色**：JSON-3 已在 v1.5.0 复核对齐；JSON-19/21 已按 D-007 置 `superseded`。
 
 退出 2 的检查不计入「通过」：它们缺前置产物，补上前不得宣称门禁全绿。
 
