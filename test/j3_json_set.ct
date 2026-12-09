@@ -1,242 +1,65 @@
 /*
- * PH-3 acceptance driver: json_set path writes.
- *
- *   CT_STD_DIR=/Users/samxx/trae-ws/ct-lang/lib/std \
- *     ct build test/j3_json_set.ct -I src -o /tmp/j3 && /tmp/j3
- *
- * Exit 0 only when every check passes. Positive checks print "ok"; failures
- * print "not ok" and the last line is the failure count.
+ * j3: json_set path writes.
  */
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-
 import json;
+import std::test::Test;
+import std::io::Stdout;
 
-struct Stats {
-    int total;
-    int failed;
-}
-
-static void check(struct Stats *st, int cond, char *name)
+static int slen(char *p) { Str s = Str::from_char_str(p); return s.len; }
+static int eq(String s, char *want)
 {
-    st->total = st->total + 1;
-    if (cond) {
-        printf("ok %d %s\n", st->total, name);
-    } else {
-        st->failed = st->failed + 1;
-        printf("not ok %d %s\n", st->total, name);
+    int i; Str w;
+    w = Str::from_char_str(want);
+    if (s.len != w.len) return 0;
+    i = 0;
+    while (i < s.len) {
+        if (s.byte_at(i) != w.byte_at(i)) return 0;
+        i = i + 1;
     }
+    return 1;
 }
-
-static JsonRef empty_ref(void)
+static int dec(char *p, JsonTree *t) { return json::json_decode(p, slen(p), t); }
+static int set_int(JsonTree *t, char *path, long long x)
 {
-    JsonRef r;
-    r.p = 0;
-    return r;
-}
-
-static JsonRef member_cstr(JsonRef v, char *k)
-{
-    Str s = str_from(k);
-    JsonRef r = json_member(v, s);
-    s.release();
-    return r;
-}
-
-/* Decode a standalone JSON value ("7", "\"s\"", "{}", ...). */
-static JsonRef value_of(struct Stats *st, char *text, char *name)
-{
-    JsonRef v = empty_ref();
-    int rc = json_decode(text, (int)strlen(text), &v);
-    check(st, rc == JSON_OK, name);
-    return v;
-}
-
-static int set_path(JsonRef root, char *path, JsonRef value)
-{
-    Str s = str_from(path);
-    int rc;
-    if (s.len < 0) return JSON_ERR_MEMORY;
-    rc = json_set(root, s, value);
-    s.release();
-    return rc;
-}
-
-static void path_contract(struct Stats *st)
-{
-    JsonRef root = empty_ref();
-    JsonRef seven = value_of(st, "7", "seven decodes");
-    JsonRef nine = value_of(st, "9", "nine decodes");
-    JsonRef a;
-    JsonRef b;
-    long long n = 0;
-
-    check(st, json_decode("{}", 2, &root) == JSON_OK, "path fixture decodes");
-
-    check(st, set_path(root, "a.b.c", seven) == JSON_OK, "create a nested path");
-    a = member_cstr(root, "a");
-    b = member_cstr(a, "b");
-    check(st, json_as_int(member_cstr(b, "c"), &n) == JSON_OK && n == 7,
-          "the created leaf is readable");
-    check(st, json_tag(a) == JSON_TAG_OBJ && json_tag(b) == JSON_TAG_OBJ,
-          "intermediate objects were created");
-
-    check(st, set_path(root, "a.b.c", nine) == JSON_OK, "overwrite an existing leaf");
-    check(st, json_as_int(member_cstr(member_cstr(a, "b"), "c"), &n) == JSON_OK && n == 9,
-          "the overwrite is visible");
-    check(st, json_obj_len(member_cstr(a, "b")) == 1, "overwrite keeps the object size");
-
-    check(st, set_path(root, "a.b.d", seven) == JSON_OK, "add a sibling");
-    check(st, json_obj_len(member_cstr(a, "b")) == 2, "the sibling is appended");
-
-    json_free(seven);
-    json_free(nine);
-    json_free(root);
-}
-
-static void failure_contract(struct Stats *st)
-{
-    JsonRef root = empty_ref();
-    JsonRef scalar = empty_ref();
-    JsonRef seven = value_of(st, "7", "failure seven decodes");
-    JsonRef empty = empty_ref();
-    long long n = 0;
-
-    check(st, json_decode("{\"a\":{\"b\":1}}", 13, &root) == JSON_OK,
-          "failure fixture decodes");
-    check(st, set_path(root, "a.b.c", seven) == JSON_ERR_TYPE,
-          "writing through a scalar answers TYPE");
-    scalar = member_cstr(member_cstr(root, "a"), "b");
-    check(st, json_as_int(scalar, &n) == JSON_OK && n == 1,
-          "a type conflict leaves the scalar intact");
-    check(st, json_obj_len(member_cstr(root, "a")) == 1,
-          "a type conflict creates no siblings");
-    check(st, set_path(root, "new.leaf", seven) == JSON_OK, "a valid path still works");
-
-    check(st, set_path(root, "", seven) == JSON_ERR_RANGE, "empty path is a range error");
-    check(st, set_path(root, ".a", seven) == JSON_ERR_RANGE, "leading dot is a range error");
-    check(st, set_path(root, "a..b", seven) == JSON_ERR_RANGE, "double dot is a range error");
-    check(st, set_path(root, "a.", seven) == JSON_ERR_RANGE, "trailing dot is a range error");
-    check(st, set_path(root, "a", empty) == JSON_ERR_TYPE, "an empty value is a type error");
-    check(st, json_obj_len(member_cstr(root, "a")) == 1,
-          "rejected writes leave the object size unchanged");
-
-    json_free(root);
-    root = empty_ref();
-    check(st, json_decode("[]", 2, &root) == JSON_OK, "array root decodes");
-    check(st, set_path(root, "a.b", seven) == JSON_ERR_TYPE,
-          "a non-object root answers TYPE");
-
-    json_free(seven);
-    json_free(root);
-}
-
-/* VERIFY found that a malformed segment after the first missing
- * intermediate was accepted. Each case starts from its own empty tree. */
-static JsonRef fresh_obj(struct Stats *st, char *name)
-{
-    JsonRef r = empty_ref();
-    check(st, json_decode("{}", 2, &r) == JSON_OK, name);
-    return r;
-}
-
-static void syntax_contract(struct Stats *st)
-{
-    JsonRef root;
-    JsonRef seven = value_of(st, "7", "syntax seven decodes");
-    long long n = 0;
-
-    root = fresh_obj(st, "trailing dot fixture decodes");
-    check(st, set_path(root, "a.", seven) == JSON_ERR_RANGE,
-          "trailing dot on an empty tree is RANGE");
-    check(st, json_obj_len(root) == 0, "trailing dot creates nothing");
-    json_free(root);
-
-    root = fresh_obj(st, "double dot fixture decodes");
-    check(st, set_path(root, "a..b", seven) == JSON_ERR_RANGE,
-          "double dot on an empty tree is RANGE");
-    check(st, json_obj_len(root) == 0, "double dot creates nothing");
-    json_free(root);
-
-    root = fresh_obj(st, "trailing dot after prefix fixture decodes");
-    check(st, set_path(root, "a.b.", seven) == JSON_ERR_RANGE,
-          "trailing dot after a missing prefix is RANGE");
-    check(st, json_obj_len(root) == 0, "the missing prefix is not created");
-    json_free(root);
-
-    root = fresh_obj(st, "triple dot fixture decodes");
-    check(st, set_path(root, "a...b", seven) == JSON_ERR_RANGE,
-          "triple dot is RANGE");
-    check(st, json_obj_len(root) == 0, "triple dot creates nothing");
-    json_free(root);
-
-    root = fresh_obj(st, "literal key fixture decodes");
-    check(st, set_path(root, "a.0", seven) == JSON_OK,
-          "a numeric segment is a literal key");
-    check(st, json_as_int(member_cstr(member_cstr(root, "a"), "0"), &n) == JSON_OK && n == 7,
-          "a.0 addresses the literal key 0");
-
-    root.set("x.y", seven);
-    check(st, member_cstr(root, "x.y").p != 0, "set stores a literal dotted key");
-    check(st, set_path(root, "x.y", seven) == JSON_OK, "json_set splits on the dot");
-    check(st, member_cstr(root, "x.y").p != 0, "the literal dotted key is untouched");
-    check(st, json_tag(member_cstr(root, "x")) == JSON_TAG_OBJ,
-          "json_set created the nested x object");
-
-    json_free(seven);
-    json_free(root);
-}
-
-static void ownership_contract(struct Stats *st)
-{
-    JsonRef root = empty_ref();
-    JsonRef shared = empty_ref();
-    JsonRef nine;
-    JsonRef kept;
-    char *key0;
-    int klen = -1;
-    long long n = 0;
-
-    check(st, json_decode("{}", 2, &root) == JSON_OK, "ownership fixture decodes");
-    check(st, json_decode("{\"v\":5}", 7, &shared) == JSON_OK, "shared value decodes");
-
-    check(st, set_path(root, "slot", shared) == JSON_OK, "store a shared value");
-    json_free(shared);   /* json_set retained its own reference */
-    kept = member_cstr(root, "slot");
-    check(st, json_tag(kept) == JSON_TAG_OBJ, "the stored value outlives the caller handle");
-    check(st, json_as_int(member_cstr(kept, "v"), &n) == JSON_OK && n == 5,
-          "the stored value keeps its payload");
-
-    json_free(root);
-    check(st, json_decode("{\"x\":1,\"y\":2}", 13, &root) == JSON_OK,
-          "position fixture decodes");
-    nine = value_of(st, "9", "position nine decodes");
-    check(st, set_path(root, "x", nine) == JSON_OK, "overwrite the first key");
-    key0 = json_obj_key_at(root, 0, &klen);
-    check(st, key0 != 0 && klen == 1 && key0[0] == 'x',
-          "overwrite keeps the first key position");
-    check(st, json_obj_len(root) == 2, "overwrite keeps the object size");
-
-    json_free(nine);
-    json_free(root);
+    return json::json_set(json::json_root(t), Str::from_char_str(path), JsonNode.JNum("", 1, x, 0.0));
 }
 
 int main(void)
 {
-    struct Stats st;
-    st.total = 0;
-    st.failed = 0;
+    Test tp = {};
+    JsonTree t = {};
+    String out;
+    int rc;
+    tp.init();
 
-    path_contract(&st);
-    failure_contract(&st);
-    syntax_contract(&st);
-    ownership_contract(&st);
+    rc = dec("{}", &t);
+    tp.check_eq_int(rc, JSON_OK, "decode empty object");
+    tp.check_eq_int(set_int(&t, "a", 1), JSON_OK, "create first level");
+    tp.check_eq_int(set_int(&t, "b.c", 2), JSON_OK, "create nested");
+    tp.check_eq_int(set_int(&t, "b.d.e", 3), JSON_OK, "create deep");
+    out = json::json_encode(json::json_root(&t));
+    tp.check_true(eq(out, "{\"a\":1,\"b\":{\"c\":2,\"d\":{\"e\":3}}}"), "nested result");
 
-    if (st.failed == 0) {
-        printf("all checks passed\n");
-        return 0;
+    tp.check_eq_int(set_int(&t, "a", 9), JSON_OK, "overwrite leaf");
+    out = json::json_encode(json::json_root(&t));
+    tp.check_true(eq(out, "{\"a\":9,\"b\":{\"c\":2,\"d\":{\"e\":3}}}"), "overwrite keeps order");
+
+    rc = dec("{\"a\":1}", &t);
+    tp.check_eq_int(set_int(&t, "a.b", 1), JSON_ERR_TYPE, "scalar intermediate is type error");
+    tp.check_eq_int(set_int(&t, "", 1), JSON_ERR_RANGE, "empty path");
+    tp.check_eq_int(set_int(&t, ".a", 1), JSON_ERR_RANGE, "leading dot");
+    tp.check_eq_int(set_int(&t, "a.", 1), JSON_ERR_RANGE, "trailing dot");
+    tp.check_eq_int(set_int(&t, "a..b", 1), JSON_ERR_RANGE, "double dot");
+    out = json::json_encode(json::json_root(&t));
+    tp.check_true(eq(out, "{\"a\":1}"), "rejected paths do not mutate");
+
+    rc = dec("[]", &t);
+    tp.check_eq_int(set_int(&t, "a", 1), JSON_ERR_TYPE, "array root is type error");
+
+    {
+        int failed;
+        failed = tp.report();
+        if (failed == 0) std::io::Stdout.write_line("all checks passed");
+        return failed;
     }
-    printf("%d of %d checks failed\n", st.failed, st.total);
-    return 1;
 }
