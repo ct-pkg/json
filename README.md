@@ -1,102 +1,82 @@
-<!-- applies-to: 0.6.1 -->
-# ct-json — Ct 的引用计数 JSON 树
+<!-- applies-to: 0.7.0 -->
+# ct-json — Ct 的值节点 JSON 树
 
-`ct-json` 是 Ct 的外部包：把一段内存里的 JSON 字节严格解码为可读写的树，再把树编码回 JSON 字节。零分配只读视图是 0.1.0 的历史实现，已废止；当前唯一公开模型是树。
+`ct-json` 是 Ct 的外部包：把一段内存里的 JSON 字节严格解码为可读写的值节点树，再把树编码回 JSON 字节。树由 `JsonTree` 持有，`JsonRef` 是树内的借用句柄；数组/对象分别用内建 `Vec` / `Map`。
 
-- 版本：`0.6.1`（以 `ct.pkg#version` 为准）
-- 规范：[docs/spec/ct-json-0.1.0.md](docs/spec/ct-json-0.1.0.md)（公开 API 与模型）
-- 验收：[docs/acceptance-map.md](docs/acceptance-map.md)（R-* → ACC-*）
+- 版本：`0.7.0`（以 `ct.pkg#version` 为准）
+- 规范：[docs/spec/ct-json-0.1.0.md](docs/spec/ct-json-0.1.0.md)
+- 验收：[docs/acceptance-map.md](docs/acceptance-map.md)
 - 变更：[CHANGELOG.md](CHANGELOG.md)
 
 ## 定位与边界
 
-做：严格 RFC 8259 词法、树模型读取、字符串键下标、路径写入、编码、稳定错误码与位置。
+做：严格 RFC 8259 词法、值节点树读取、字符串键下标、路径写入、编码、稳定错误码与位置。
 
 不做：流式/SAX、注释与尾逗号、JSON Schema、JSON Pointer/Patch、美化/排序、任意用户类型编码、UTF-8 规范化、BOM 剥离、数组路径下标、C ABI 承诺。
 
 ## 安装
 
-`ct get` 把包放进 `~/.ct/pkg/<publisher>/<name>/<version>`，并在消费方根目录写 `ct.lock`（v2）。**v0.62.0 起没有 `vendor/`**；旧文档里的 `-I vendor/json` 与 `import json::src::json` 已过期。
+`ct get` 把包放进 `~/.ct/pkg/<publisher>/<name>/<version>`，并在消费方根目录写 `ct.lock`（v2）；没有 `vendor/`。
 
 ```sh
-# GitHub：默认应取最新；当前 v0.63.2 的 * 取最低 tag（JSON-16），暂写 @0.6.0
-ct get https://github.com/ct-pkg/json@0.6.0
-
-# 本地开发：按本仓 ct.pkg 的 version
-ct get /path/to/ct-json
-
-ct install     # 打印 ct build <unit>.ct -o build；并打印 # lock-format: v2
+ct get https://github.com/ct-pkg/json@0.7.0
+# 或本地开发：ct get /path/to/ct-json
+ct install
 ```
 
 ```ct
 import json;
 ```
 
-- `ct.lock` 一行记录：`ct/json <version> git|dir <source> <sha|-> src sha256:<digest>`。
-- **当前断点（JSON-15）**：v0.63.2 下 `ct build` 解析到 `src/json.h.ct:86` 时，ctc（L0）报
-  `expected a field name`（`Map<Str, int>` 等泛型声明），消费链在编译阶段断开。
-- 要求 `ct >= 0.62.0`（`ct.pkg#requires` 与 `//@ct-requires` 一致；store 模型自 v0.62.0 起）。
+要求 `ct >= 1.5.0` 与 `ct/std 0.28.0`（`ct.pkg#requires` / `dep` 与 `//@ct-requires` 一致）。
 
 ## 快速开始
 
-解码、读、写、编码的最小形态：
-
 ```ct
-JsonRef doc = { .p = 0 };
-if (json_decode(text, len, &doc) != JSON_OK) return 1;
+JsonTree t = {};
+if (json_decode(text, len, &t) != JSON_OK) return 1;
 
-Str key = str_from("server");
-JsonRef server = json_member(doc, key);
-key.release();
-
+JsonRef root = json_root(&t);
+JsonRef server = root["server"];          // 或 root.get("server")
 long long port = 0;
-JsonRef p = server.get("port");          // 或 server["port"]
-if (json_as_int(p, &port) == JSON_OK) { /* ... */ }
+if (json_as_int(server["port"], &port) != JSON_OK) return 2;
 
-JsonRef fresh = { .p = 0 };
-Str path = str_from("a.b.c");
-json_decode("7", 1, &fresh);
-if (json_set(doc, path, fresh) != JSON_OK) { /* ... */ }
-path.release();
+JsonRef fresh = {};
+JsonTree value = {};
+json_decode("7", 1, &value);
+if (json_set(root, Str::from_char_str("a.b.c"), json_node(json_root(&value))) != JSON_OK) return 3;
 
-char *out = json_encode(doc);
-free(out);
-json_free(doc);
+String out = json_encode(root);           // 树由 JsonTree 自动释放
 ```
 
-完整可运行文件在 [docs/snippets/](docs/snippets/README.md)：`read_str.ct`、`write_str.ct`、`chain.ct`、`chain3.ct`、`numeric_index.ct`、`cross_unit.ct`。
+完整可运行文件在 [docs/snippets/](docs/snippets/README.md)。
 
 ## API 索引
-
-每个 `pub` 符号一行；完整语义见规范 §三。
 
 | 符号 | 作用 |
 | --- | --- |
 | `JsonTag` / `JsonCode` | 类型与错误码枚举 |
-| `JsonRef` | 8 字节引用计数句柄 |
-| `JsonNode` / `JsonValue` | 节点与具名 union |
-| `JsonObj` / `JsonArr` | 对象与数组节点 |
-| `json_decode(text, len, out)` | 宽松解码；不校验 UTF-8 |
-| `json_decode_strict(text, len, out)` | 严格 UTF-8；非法序列报 `JSON_ERR_UTF8` |
-| `json_encode(root)` | 编码；调用方 `free`；失败返回 NULL |
-| `json_set(root, path, value)` | 点分对象路径写入；缺失中间对象自动创建 |
-| `json_retain` / `json_release` / `json_free` | 引用计数 |
+| `JsonNode` / `JsonTree` / `JsonRef` | ADT 值节点、根所有权、借用句柄 |
+| `json_decode` / `json_strict_decode` | 宽松 / 严格 UTF-8 解码 |
+| `json_encode` | 编码为 `String` |
+| `json_root` / `json_node` | 取根句柄 / 句柄值拷贝 |
+| `json_set` | 点分对象路径写入；缺失中间对象自动创建 |
 | `json_tag` / `json_is_null` | 类型判别 |
 | `json_as_bool` / `json_as_int` / `json_as_double` / `json_as_str` | 显式取值 |
 | `json_obj_len` / `json_arr_len` / `json_member` / `json_obj_key_at` | 容器读取 |
-| `v.get(k)` / `v.set(k, x)` / `v.has(k)` | 字符串键下标协议 |
+| `v.get(k)` / `v.set(k, x)` / `v.has(k)` / `v.remove(k)` | 字符串键下标协议 |
 | `v.get_idx(i)` / `v.set_idx(i, x)` / `v.push(x)` | 数组访问与追加 |
-| `v.set_str` / `v.set_int` / `v.set_double` / `v.set_bool` / `v.set_null` / `v.remove` | 写入辅助 |
+| `v.set_str` / `v.set_int` / `v.set_double` / `v.set_bool` / `v.set_null` | 写入辅助 |
 | `json_last_error` / `json_error_offset` / `json_error_line` / `json_error_column` | 最近一次解码错误与位置 |
 | `json_message(code)` | 错误码文案（静态，不释放） |
 
 ## 限制
 
-- **深度固定 64 层**，没有调高入口；65 层返回 `JSON_ERR_DEPTH`。
+- **深度固定 64 层**；65 层返回 `JSON_ERR_DEPTH`。
 - **数字双轨**：解析来的数字保留原文；程序写入分 int64 / double；非有限实数拒绝。
 - **错误位置按字节**：`json_error_line/column` 是 1-based，列按字节计。
-- **失败不返回部分树**；`json_free` 后才释放整棵树。
-- **BOM 一律拒绝**，不自动剥离；不校验 UTF-8（除非用 strict 入口）。
+- **失败不返回部分树**；整棵树随 `JsonTree` 作用域结束释放。
+- **BOM 一律拒绝**；默认不校验 UTF-8，严格入口报 `JSON_ERR_UTF8`。
 - **路径写入只支持对象键**：不支持数组段、转义点号；键含 `.` 请用 `set`。
 - **没有流式解析、美化、键排序、JSON Pointer/Patch**。
 
@@ -115,4 +95,4 @@ keeping the copyright and permission notice.
 
 ## English summary
 
-`ct-json` is an external Ct package that decodes in-memory JSON into a reference-counted tree and encodes it back. Tree-only public model; 64-level hard depth cap; strict/lenient UTF-8 entries; error codes plus byte offset/line/column; `json_set` path writes. MIT licensed. See the Chinese sections above and the spec under `docs/spec/`.
+`ct-json` is a Ct package that decodes in-memory JSON into a value-node tree and encodes it back. Arrays and objects use built-in `Vec` / `Map`; `JsonTree` owns the root and `JsonRef` is a borrowed handle. 64-level depth cap; strict/lenient UTF-8 entries; error codes plus byte offset/line/column; `json_set` path writes. MIT licensed.

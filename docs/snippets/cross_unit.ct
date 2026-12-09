@@ -1,32 +1,19 @@
-/*
- * 5) 跨单元下标：本文件是「使用方」，定义方是 src/json.h.ct。
- *
- * 构建 / 运行（在仓库根目录）：
- *   CT_STD_DIR=/Users/samxx/trae-ws/ct-lang/lib/std \
- *     ct build docs/snippets/cross_unit.ct -I src -o /tmp/s_cross && /tmp/s_cross
- *
- * 能跨单元用下标，是因为 JsonRef 的 get/set 带 pub：
- *     pub JsonRef get(char *key);
- *     pub void    set(char *key, JsonRef value);
- * 去掉 pub，这里两条下标都会报 "is private to its unit"（见 README 摘录）。
- */
-#include <stdio.h>
-#include <string.h>
-
+/* 5) 跨单元下标：get/set 是 pub 的 JsonRef 方法。 */
 import json;
+import std::io::Stdout;
 
 int main(void)
 {
+    JsonTree t = {};
     char *text = "{\"k\":{\"n\":42}}";
-    JsonRef doc;
-    JsonRef k;
-
-    if (json_decode(text, (int)strlen(text), &doc) != JSON_OK) return 1;
-
-    k = doc["k"];                 /* 跨单元读 */
-    doc["alias"] = k;             /* 跨单元写 */
-    printf("keys=%d alias_tag=%d\n", json_obj_len(doc), json_tag(doc["alias"]));
-
-    json_free(doc);
+    if (json::json_decode(text, Str::from_char_str(text).len, &t) != JSON_OK) return 1;
+    JsonRef r = json::json_root(&t);
+    long long v = 0;
+    JsonRef k = r["k"];
+    JsonRef n = k["n"];
+    if (json::json_as_int(n, &v) != JSON_OK || v != 42) return 2;
+    r["alias"] = json::json_node(k);
+    if (r.has(Str::from_char_str("alias")) != 1) return 3;
+    std::io::Stdout.write_line("cross_unit ok");
     return 0;
 }
