@@ -1,6 +1,4 @@
-/*
- * j5: error codes, positions, and messages.
- */
+/* j5: error codes/positions/messages; one fresh JsonTree per case. */
 import json;
 import std::test::Test;
 import std::io::Stdout;
@@ -11,46 +9,52 @@ static int dec(char *p, JsonTree *t) { return json::json_decode(p, slen(p), t); 
 int main(void)
 {
     Test tp = {};
-    JsonTree t = {};
     int rc;
     tp.init();
+    { JsonTree w = {}; json::json_set(json::json_root(&w), Str::from_char_str("a"), JsonNode.JNull()); }
+
     {
-        JsonTree at = {};
-        json::json_set(json::json_root(&at), Str::from_char_str("a"), JsonNode.JNull());
+        JsonTree t = {};
+        rc = dec("", &t);
+        tp.check_eq_int(rc, JSON_ERR_EOF, "empty is EOF");
+        tp.check_eq_int(json::json_error_offset(), 0, "empty offset");
+        tp.check_eq_int(json::json_error_line(), 1, "empty line");
+        tp.check_eq_int(json::json_error_column(), 1, "empty column");
     }
-
-    rc = dec("", &t);
-    tp.check_eq_int(rc, JSON_ERR_EOF, "empty is EOF");
-    tp.check_eq_int(json::json_error_offset(), 0, "empty offset");
-    tp.check_eq_int(json::json_error_line(), 1, "empty line");
-    tp.check_eq_int(json::json_error_column(), 1, "empty column");
-
-    rc = dec("   ", &t);
-    tp.check_eq_int(rc, JSON_ERR_EOF, "whitespace is EOF");
-
-    rc = dec("{} {}", &t);
-    tp.check_eq_int(rc, JSON_ERR_TRAILING, "trailing data");
-    tp.check_eq_int(json::json_error_offset(), 3, "trailing offset");
-
-    rc = dec("{\"a\":}", &t);
-    tp.check_eq_int(rc, JSON_ERR_SYNTAX, "missing value");
-    tp.check_eq_int(json::json_error_offset(), 5, "missing value offset");
-
-    rc = dec("[1,]", &t);
-    tp.check_eq_int(rc, JSON_ERR_SYNTAX, "trailing comma");
-
-    rc = dec("\"\\q\"", &t);
-    tp.check_eq_int(rc, JSON_ERR_ESCAPE, "unknown escape");
-
-    rc = dec("\"\\uD800\"", &t);
-    tp.check_eq_int(rc, JSON_ERR_SURROGATE, "lone surrogate");
-
-    rc = dec("\"\\u12\"", &t);
-    tp.check_eq_int(rc, JSON_ERR_UNICODE, "short unicode escape");
-
-    rc = dec("01", &t);
-    tp.check_eq_int(rc, JSON_ERR_NUMBER, "leading zero is number error");
-
+    {
+        JsonTree t = {};
+        tp.check_eq_int(dec("   ", &t), JSON_ERR_EOF, "whitespace is EOF");
+    }
+    {
+        JsonTree t = {};
+        tp.check_eq_int(dec("{} {}", &t), JSON_ERR_TRAILING, "trailing data");
+        tp.check_eq_int(json::json_error_offset(), 3, "trailing offset");
+    }
+    {
+        JsonTree t = {};
+        tp.check_eq_int(dec("{\"a\":}", &t), JSON_ERR_SYNTAX, "missing value");
+        tp.check_eq_int(json::json_error_offset(), 5, "missing value offset");
+    }
+    {
+        JsonTree t = {};
+        tp.check_eq_int(dec("[1,]", &t), JSON_ERR_SYNTAX, "trailing comma");
+    }
+    {
+        JsonTree t = {};
+        tp.check_eq_int(dec("\"\\q\"", &t), JSON_ERR_ESCAPE, "unknown escape");
+    }
+    {
+        JsonTree t = {};
+        tp.check_eq_int(dec("\"\\uD800\"", &t), JSON_ERR_SURROGATE, "lone surrogate");
+    }
+    {
+        JsonTree t = {};
+        tp.check_eq_int(dec("\"\\u12\"", &t), JSON_ERR_UNICODE, "short unicode escape");
+    }
+    {
+        JsonTree t = {};
+        tp.check_eq_int(dec("01", &t), JSON_ERR_NUMBER, "leading zero is number error");
+    }
     tp.check_true(json::json_message(JSON_OK) != 0, "message ok");
     tp.check_true(json::json_message(JSON_ERR_UTF8) != 0, "message utf8");
     tp.check_true(json::json_message(-9999) != 0, "message unknown");

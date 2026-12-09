@@ -1,20 +1,15 @@
 /*
  * j1: value-node roundtrip, access, mutation, and error contract.
+ * Each decode gets a fresh JsonTree; json_decode rejects a non-empty tree.
  */
 import json;
 import std::test::Test;
 import std::io::Stdout;
 
-static int slen(char *p)
-{
-    Str s = Str::from_char_str(p);
-    return s.len;
-}
-
+static int slen(char *p) { Str s = Str::from_char_str(p); return s.len; }
 static int eq(String s, char *want)
 {
-    int i;
-    Str w;
+    int i; Str w;
     w = Str::from_char_str(want);
     if (s.len != w.len) return 0;
     i = 0;
@@ -24,138 +19,176 @@ static int eq(String s, char *want)
     }
     return 1;
 }
-
-static int dec(char *p, JsonTree *t)
-{
-    return json::json_decode(p, slen(p), t);
-}
-
+static int dec(char *p, JsonTree *t) { return json::json_decode(p, slen(p), t); }
 static int check_int(Test *tp, JsonRef v, long long want, char *name)
 {
-    long long got;
-    got = 0;
-    if (json::json_as_int(v, &got) != JSON_OK) {
-        return tp->check_true(0, name);
-    }
+    long long got = 0;
+    if (json::json_as_int(v, &got) != JSON_OK) return tp->check_true(0, name);
     return tp->check_eq_int((int)got, (int)want, name);
 }
 
 int main(void)
 {
     Test tp = {};
-    JsonTree t = {};
-    JsonRef r;
-    JsonRef a;
-    JsonRef arr;
-    JsonRef child;
-    JsonRef missing;
-    String s;
+    int rc;
     String out;
     long long iv;
     double dv;
     int bv;
-    int rc;
 
     tp.init();
-    r = json::json_root(&t);
+    { JsonTree w = {}; json::json_set(json::json_root(&w), Str::from_char_str("a"), JsonNode.JNull()); }
 
-    rc = dec("{\"a\":1,\"b\":[true,null,\"x\"],\"f\":2.5}", &t);
-    tp.check_eq_int(rc, JSON_OK, "decode object");
-    r = json::json_root(&t);
-    out = json::json_encode(r);
-    tp.check_true(eq(out, "{\"a\":1,\"b\":[true,null,\"x\"],\"f\":2.5}"), "roundtrip object");
-    tp.check_eq_int(json::json_tag(r), JSON_TAG_OBJ, "root is object");
-    tp.check_eq_int(json::json_obj_len(r), 3, "object has three keys");
-    tp.check_eq_int(json::json_arr_len(r), -1, "arr_len on object");
-    check_int(&tp, json::json_member(r, Str::from_char_str("a")), 1, "read int");
-    dv = 0.0;
-    tp.check_true(json::json_as_double(json::json_member(r, Str::from_char_str("f")), &dv) == JSON_OK && dv == 2.5, "read double");
-    bv = 0;
-    arr = json::json_member(r, Str::from_char_str("b"));
-    tp.check_eq_int(json::json_arr_len(arr), 3, "array has three items");
-    tp.check_true(json::json_as_bool(arr.get_idx(0), &bv) == JSON_OK && bv == 1, "read true");
-    tp.check_eq_int(json::json_tag(arr.get_idx(1)), JSON_TAG_NULL, "explicit null");
-    s = json::json_as_str(arr.get_idx(2));
-    tp.check_true(s.len == 1 && s.byte_at(0) == 120, "read string");
-    missing = json::json_member(r, Str::from_char_str("zz"));
-    tp.check_true(missing.p == 0, "missing is empty");
-    tp.check_eq_int(json::json_tag(missing), -1, "empty tag is -1");
+    {
+        JsonTree t = {};
+        JsonRef r;
+        JsonRef arr;
+        JsonRef missing;
+        String s;
+        rc = dec("{\"a\":1,\"b\":[true,null,\"x\"],\"f\":2.5}", &t);
+        tp.check_eq_int(rc, JSON_OK, "decode object");
+        r = json::json_root(&t);
+        out = json::json_encode(r);
+        tp.check_true(eq(out, "{\"a\":1,\"b\":[true,null,\"x\"],\"f\":2.5}"), "roundtrip object");
+        tp.check_eq_int(json::json_tag(r), JSON_TAG_OBJ, "root is object");
+        tp.check_eq_int(json::json_obj_len(r), 3, "object has three keys");
+        tp.check_eq_int(json::json_arr_len(r), -1, "arr_len on object");
+        check_int(&tp, json::json_member(r, Str::from_char_str("a")), 1, "read int");
+        dv = 0.0;
+        tp.check_true(json::json_as_double(json::json_member(r, Str::from_char_str("f")), &dv) == JSON_OK && dv == 2.5, "read double");
+        bv = 0;
+        arr = json::json_member(r, Str::from_char_str("b"));
+        tp.check_eq_int(json::json_arr_len(arr), 3, "array has three items");
+        tp.check_true(json::json_as_bool(arr.get_idx(0), &bv) == JSON_OK && bv == 1, "read true");
+        tp.check_eq_int(json::json_tag(arr.get_idx(1)), JSON_TAG_NULL, "explicit null");
+        s = json::json_as_str(arr.get_idx(2));
+        tp.check_true(s.len == 1 && s.byte_at(0) == 120, "read string");
+        missing = json::json_member(r, Str::from_char_str("zz"));
+        tp.check_true(missing.p == 0, "missing is empty");
+        tp.check_eq_int(json::json_tag(missing), -1, "empty tag is -1");
+        s = json::json_obj_key_at(r, 0);
+        tp.check_true(s.len == 1 && s.byte_at(0) == 97, "key order 0");
+        s = json::json_obj_key_at(r, 1);
+        tp.check_true(s.len == 1 && s.byte_at(0) == 98, "key order 1");
+        tp.check_eq_int(json::json_obj_key_at(r, 3).len, 0, "key out of range");
+    }
 
-    s = json::json_obj_key_at(r, 0);
-    tp.check_true(s.len == 1 && s.byte_at(0) == 97, "key order 0");
-    s = json::json_obj_key_at(r, 1);
-    tp.check_true(s.len == 1 && s.byte_at(0) == 98, "key order 1");
-    tp.check_eq_int(json::json_obj_key_at(r, 3).len, 0, "key out of range");
+    {
+        JsonTree t = {};
+        JsonRef r;
+        JsonRef arr;
+        rc = dec("{\"arr\":[10,20]}", &t);
+        tp.check_eq_int(rc, JSON_OK, "decode array fixture");
+        r = json::json_root(&t);
+        arr = json::json_member(r, Str::from_char_str("arr"));
+        arr.push(JsonNode.JNum("", 1, 7, 0.0));
+        tp.check_eq_int(json::json_arr_len(arr), 3, "push appends");
+        check_int(&tp, arr.get_idx(2), 7, "pushed value readable");
+        tp.check_eq_int(arr.set_idx(0, JsonNode.JNum("", 1, 9, 0.0)), JSON_OK, "set_idx in range");
+        check_int(&tp, arr.get_idx(0), 9, "set_idx visible");
+        tp.check_eq_int(arr.set_idx(8, JsonNode.JNull()), JSON_ERR_RANGE, "set_idx out of range");
+    }
 
-    arr.push(JsonNode.JNum("", 1, 7, 0.0));
-    tp.check_eq_int(json::json_arr_len(arr), 4, "push appends");
-    check_int(&tp, arr.get_idx(3), 7, "pushed value readable");
-    tp.check_eq_int(arr.set_idx(0, JsonNode.JNum("", 1, 9, 0.0)), JSON_OK, "set_idx in range");
-    check_int(&tp, arr.get_idx(0), 9, "set_idx visible");
-    tp.check_eq_int(arr.set_idx(8, JsonNode.JNull()), JSON_ERR_RANGE, "set_idx out of range");
+    {
+        JsonTree t = {};
+        JsonRef r;
+        Str ki = Str::from_char_str("i");
+        rc = dec("{\"gone\":1}", &t);
+        tp.check_eq_int(rc, JSON_OK, "decode write fixture");
+        r = json::json_root(&t);
+        r.set_int(ki, -42);
+        r.set_double(Str::from_char_str("d"), 2.5);
+        r.set_bool(Str::from_char_str("t"), 1);
+        r.set_null(Str::from_char_str("n"));
+        r.set_str(Str::from_char_str("s"), "hi", 2);
+        check_int(&tp, json::json_member(r, ki), -42, "set_int");
+        tp.check_true(json::json_tag(json::json_member(r, Str::from_char_str("n"))) == JSON_TAG_NULL, "set_null");
+        tp.check_true(json::json_as_str(json::json_member(r, Str::from_char_str("s"))).len == 2, "set_str");
+        tp.check_eq_int(json::json_obj_len(r), 6, "writes grow object");
+        r.remove(ki);
+        tp.check_eq_int(json::json_obj_len(r), 5, "remove shrinks object");
+        tp.check_eq_int(r.has(ki), 0, "remove drops key");
+    }
 
-    r.set_int(Str::from_char_str("i"), -42);
-    r.set_double(Str::from_char_str("d"), 2.5);
-    r.set_bool(Str::from_char_str("t"), 1);
-    r.set_null(Str::from_char_str("n"));
-    r.set_str(Str::from_char_str("s"), "hi", 2);
-    check_int(&tp, json::json_member(r, Str::from_char_str("i")), -42, "set_int");
-    tp.check_true(json::json_tag(json::json_member(r, Str::from_char_str("n"))) == JSON_TAG_NULL, "set_null");
-    s = json::json_as_str(json::json_member(r, Str::from_char_str("s")));
-    tp.check_true(s.len == 2 && s.byte_at(0) == 104, "set_str");
-    tp.check_eq_int(json::json_obj_len(r), 8, "writes grow object");
-    r.remove(Str::from_char_str("i"));
-    tp.check_eq_int(json::json_obj_len(r), 7, "remove shrinks object");
-    tp.check_eq_int(r.has(Str::from_char_str("i")), 0, "remove drops key");
+    {
+        JsonTree t = {};
+        JsonRef r;
+        JsonRef b;
+        rc = dec("{\"b\":[1,2]}", &t);
+        tp.check_eq_int(rc, JSON_OK, "decode alias fixture");
+        r = json::json_root(&t);
+        b = json::json_member(r, Str::from_char_str("b"));
+        r.set("alias", json::json_node(b));
+        tp.check_eq_int(r.has(Str::from_char_str("alias")), 1, "set(char*, node)");
+        tp.check_eq_int(json::json_tag(r.get("alias")), JSON_TAG_ARR, "get(char*)");
+    }
 
-    a = json::json_member(r, Str::from_char_str("b"));
-    r.set("alias", json::json_node(a));
-    tp.check_eq_int(r.has(Str::from_char_str("alias")), 1, "set(char*, node)");
-    tp.check_eq_int(json::json_tag(r.get("alias")), JSON_TAG_ARR, "get(char*)");
+    {
+        JsonTree t = {};
+        JsonRef r;
+        rc = dec("\"a\\u0000b\"", &t);
+        tp.check_eq_int(rc, JSON_OK, "decode NUL string");
+        r = json::json_root(&t);
+        tp.check_true(eq(json::json_encode(r), "\"a\\u0000b\""), "encode NUL string");
+        tp.check_eq_int(json::json_as_str(r).len, 3, "NUL string length");
+    }
 
-    rc = dec("\"a\\u0000b\"", &t);
-    tp.check_eq_int(rc, JSON_OK, "decode NUL string");
-    r = json::json_root(&t);
-    out = json::json_encode(r);
-    tp.check_true(eq(out, "\"a\\u0000b\""), "encode NUL string");
-    tp.check_eq_int(json::json_as_str(r).len, 3, "NUL string length");
+    {
+        JsonTree t = {};
+        JsonRef r;
+        rc = dec("{\"k\":1,\"k\":2}", &t);
+        tp.check_eq_int(rc, JSON_OK, "decode duplicate keys");
+        r = json::json_root(&t);
+        tp.check_eq_int(json::json_obj_len(r), 1, "duplicate keeps one key");
+        check_int(&tp, json::json_member(r, Str::from_char_str("k")), 2, "duplicate last wins");
+    }
 
-    rc = dec("{\"k\":1,\"k\":2}", &t);
-    tp.check_eq_int(rc, JSON_OK, "decode duplicate keys");
-    r = json::json_root(&t);
-    tp.check_eq_int(json::json_obj_len(r), 1, "duplicate keeps one key");
-    check_int(&tp, json::json_member(r, Str::from_char_str("k")), 2, "duplicate last wins");
+    {
+        JsonTree t = {};
+        JsonRef r;
+        rc = dec("{\"a\":{\"b\":1}}", &t);
+        tp.check_eq_int(rc, JSON_OK, "decode set fixture");
+        r = json::json_root(&t);
+        tp.check_eq_int(json::json_set(r, Str::from_char_str("a.c"), JsonNode.JNum("", 1, 7, 0.0)), JSON_OK, "json_set nested");
+        tp.check_true(eq(json::json_encode(r), "{\"a\":{\"b\":1,\"c\":7}}"), "json_set result");
+    }
 
-    rc = dec("{\"a\":{\"b\":1}}", &t);
-    tp.check_eq_int(rc, JSON_OK, "decode set fixture");
-    r = json::json_root(&t);
-    tp.check_eq_int(json::json_set(r, Str::from_char_str("a.c"), JsonNode.JNum("", 1, 7, 0.0)), JSON_OK, "json_set nested");
-    out = json::json_encode(r);
-    tp.check_true(eq(out, "{\"a\":{\"b\":1,\"c\":7}}"), "json_set result");
-
-    rc = dec("1e999", &t);
-    tp.check_eq_int(rc, JSON_OK, "decode huge exponent");
-    dv = 0.0;
-    tp.check_eq_int(json::json_as_double(json::json_root(&t), &dv), JSON_ERR_RANGE, "huge exponent range");
+    {
+        JsonTree t = {};
+        JsonRef r;
+        rc = dec("1e999", &t);
+        tp.check_eq_int(rc, JSON_OK, "decode huge exponent");
+        dv = 0.0;
+        tp.check_eq_int(json::json_as_double(json::json_root(&t), &dv), JSON_ERR_RANGE, "huge exponent range");
+    }
 
     {
         char deep[140];
         int i;
+        JsonTree t = {};
         i = 0;
         while (i < 65) { deep[i] = 91; i = i + 1; }
         while (i < 130) { deep[i] = 93; i = i + 1; }
         deep[130] = 0;
-        rc = dec(deep, &t);
+        rc = json::json_decode(deep, 130, &t);
         tp.check_eq_int(rc, JSON_ERR_DEPTH, "depth limit");
     }
 
     {
         char bad[4];
+        JsonTree t = {};
         bad[0] = 34; bad[1] = (char)0xC3; bad[2] = 40; bad[3] = 34;
         rc = json::json_strict_decode(bad, 4, &t);
         tp.check_eq_int(rc, JSON_ERR_UTF8, "strict rejects invalid UTF-8");
         rc = json::json_decode(bad, 4, &t);
         tp.check_eq_int(rc, JSON_OK, "lenient accepts bytes");
+        {
+            JsonTree u = {};
+            rc = dec("1", &u);
+            tp.check_eq_int(rc, JSON_OK, "first decode into empty tree");
+            rc = dec("2", &u);
+            tp.check_eq_int(rc, JSON_ERR_TYPE, "non-empty tree rejected");
+        }
     }
 
     {

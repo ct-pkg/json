@@ -1,12 +1,12 @@
 ---
 id: JSON-23
-status: open
+status: fixed
 priority: P2
 owner: 本包（树释放）
 created: 2026-12-09
 last-touched: 2026-12-09
 block:
-evidence: `leaks --atExit` 对 `/tmp/probe_q`：15 leaks / 1248 bytes，主要 `ct_Map_String_json__JsonNode_from`；简单树 `{"a":1}` 为 0 leak
+evidence: 修复前重复 decode 同一树 90 leaks/7200 bytes；修复后 `leaks --atExit` 0 leak
 ---
 
 # JSON-23 复杂写回后 Map/String 头未完全释放
@@ -29,6 +29,8 @@ Process ...: 15 leaks for 1248 total leaked bytes.
 
 `JsonTree` 释放后 0 leak。
 
-## 处置
+## 处置（fixed）
 
-待 T4 之后的专项修复；本 phase 不阻断 API/测试验收，单独追踪。
+`json_decode` 现在要求传入空 `JsonTree`；非空树直接返回 `JSON_ERR_TYPE`，不再覆盖旧根，
+从源头消除“覆盖时不 drop 旧根”的泄漏。`leaks --atExit` 重复 decode 探针 0 leak。
+

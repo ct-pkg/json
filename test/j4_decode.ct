@@ -1,6 +1,4 @@
-/*
- * j4: decode boundaries: strict UTF-8, BOM, numbers, depth.
- */
+/* j4: decode boundaries; one fresh JsonTree per case. */
 import json;
 import std::test::Test;
 import std::io::Stdout;
@@ -11,56 +9,64 @@ static int dec(char *p, JsonTree *t) { return json::json_decode(p, slen(p), t); 
 int main(void)
 {
     Test tp = {};
-    JsonTree t = {};
+    int rc;
     long long iv;
     double dv;
-    int rc;
     tp.init();
+    { JsonTree w = {}; json::json_set(json::json_root(&w), Str::from_char_str("a"), JsonNode.JNull()); }
+
     {
-        JsonTree at = {};
-        json::json_set(json::json_root(&at), Str::from_char_str("a"), JsonNode.JNull());
+        JsonTree t = {};
+        rc = dec("{\"s\":\"\\u00e9\"}", &t);
+        tp.check_eq_int(rc, JSON_OK, "valid UTF-8 escape");
+        tp.check_true(json::json_as_str(json::json_member(json::json_root(&t), Str::from_char_str("s"))).len == 2, "UTF-8 bytes");
     }
-
-    rc = dec("{\"s\":\"\\u00e9\"}", &t);
-    tp.check_eq_int(rc, JSON_OK, "valid UTF-8 escape");
-    tp.check_true(json::json_as_str(json::json_member(json::json_root(&t), Str::from_char_str("s"))).len == 2, "UTF-8 bytes");
-
     {
         char bad[5];
+        JsonTree t = {};
         bad[0] = 34; bad[1] = (char)0xC3; bad[2] = 40; bad[3] = 34; bad[4] = 0;
         rc = json::json_strict_decode(bad, 4, &t);
         tp.check_eq_int(rc, JSON_ERR_UTF8, "strict rejects bad UTF-8");
     }
-
     {
         char bom[6];
+        JsonTree t = {};
         bom[0] = (char)0xEF; bom[1] = (char)0xBB; bom[2] = (char)0xBF; bom[3] = 123; bom[4] = 125; bom[5] = 0;
         rc = json::json_decode(bom, 5, &t);
         tp.check_eq_int(rc, JSON_ERR_SYNTAX, "BOM rejected");
     }
-
-    rc = dec("9223372036854775807", &t);
-    tp.check_eq_int(rc, JSON_OK, "int64 max decodes");
-    iv = 0;
-    tp.check_true(json::json_as_int(json::json_root(&t), &iv) == JSON_OK && iv > 0, "int64 max reads");
-    rc = dec("-9223372036854775808", &t);
-    tp.check_eq_int(rc, JSON_OK, "int64 min decodes");
-    iv = 0;
-    tp.check_true(json::json_as_int(json::json_root(&t), &iv) == JSON_OK && iv < 0, "int64 min reads");
-
-    rc = dec("1e999", &t);
-    tp.check_eq_int(rc, JSON_OK, "huge exponent decodes as text");
-    dv = 0.0;
-    tp.check_eq_int(json::json_as_double(json::json_root(&t), &dv), JSON_ERR_RANGE, "huge exponent is range error");
-
-    rc = dec("0.1", &t);
-    tp.check_eq_int(rc, JSON_OK, "decimal decodes");
-    dv = 0.0;
-    tp.check_true(json::json_as_double(json::json_root(&t), &dv) == JSON_OK && dv > 0.09 && dv < 0.11, "decimal reads");
-
+    {
+        JsonTree t = {};
+        rc = dec("9223372036854775807", &t);
+        tp.check_eq_int(rc, JSON_OK, "int64 max decodes");
+        iv = 0;
+        tp.check_true(json::json_as_int(json::json_root(&t), &iv) == JSON_OK && iv > 0, "int64 max reads");
+    }
+    {
+        JsonTree t = {};
+        rc = dec("-9223372036854775808", &t);
+        tp.check_eq_int(rc, JSON_OK, "int64 min decodes");
+        iv = 0;
+        tp.check_true(json::json_as_int(json::json_root(&t), &iv) == JSON_OK && iv < 0, "int64 min reads");
+    }
+    {
+        JsonTree t = {};
+        rc = dec("1e999", &t);
+        tp.check_eq_int(rc, JSON_OK, "huge exponent decodes as text");
+        dv = 0.0;
+        tp.check_eq_int(json::json_as_double(json::json_root(&t), &dv), JSON_ERR_RANGE, "huge exponent is range error");
+    }
+    {
+        JsonTree t = {};
+        rc = dec("0.1", &t);
+        tp.check_eq_int(rc, JSON_OK, "decimal decodes");
+        dv = 0.0;
+        tp.check_true(json::json_as_double(json::json_root(&t), &dv) == JSON_OK && dv > 0.09 && dv < 0.11, "decimal reads");
+    }
     {
         char deep[140];
         int i;
+        JsonTree t = {};
         i = 0;
         while (i < 65) { deep[i] = 91; i = i + 1; }
         while (i < 130) { deep[i] = 93; i = i + 1; }

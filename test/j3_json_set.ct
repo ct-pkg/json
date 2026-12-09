@@ -1,6 +1,4 @@
-/*
- * j3: json_set path writes.
- */
+/* j3: json_set path writes; one fresh JsonTree per case. */
 import json;
 import std::test::Test;
 import std::io::Stdout;
@@ -27,34 +25,44 @@ static int set_int(JsonTree *t, char *path, long long x)
 int main(void)
 {
     Test tp = {};
-    JsonTree t = {};
     String out;
     int rc;
     tp.init();
+    { JsonTree w = {}; json::json_set(json::json_root(&w), Str::from_char_str("a"), JsonNode.JNull()); }
 
-    rc = dec("{}", &t);
-    tp.check_eq_int(rc, JSON_OK, "decode empty object");
-    tp.check_eq_int(set_int(&t, "a", 1), JSON_OK, "create first level");
-    tp.check_eq_int(set_int(&t, "b.c", 2), JSON_OK, "create nested");
-    tp.check_eq_int(set_int(&t, "b.d.e", 3), JSON_OK, "create deep");
-    out = json::json_encode(json::json_root(&t));
-    tp.check_true(eq(out, "{\"a\":1,\"b\":{\"c\":2,\"d\":{\"e\":3}}}"), "nested result");
+    {
+        JsonTree t = {};
+        rc = dec("{}", &t);
+        tp.check_eq_int(rc, JSON_OK, "decode empty object");
+        tp.check_eq_int(set_int(&t, "a", 1), JSON_OK, "create first level");
+        tp.check_eq_int(set_int(&t, "b.c", 2), JSON_OK, "create nested");
+        tp.check_eq_int(set_int(&t, "b.d.e", 3), JSON_OK, "create deep");
+        out = json::json_encode(json::json_root(&t));
+        tp.check_true(eq(out, "{\"a\":1,\"b\":{\"c\":2,\"d\":{\"e\":3}}}"), "nested result");
+        tp.check_eq_int(set_int(&t, "a", 9), JSON_OK, "overwrite leaf");
+        out = json::json_encode(json::json_root(&t));
+        tp.check_true(eq(out, "{\"a\":9,\"b\":{\"c\":2,\"d\":{\"e\":3}}}"), "overwrite keeps order");
+    }
 
-    tp.check_eq_int(set_int(&t, "a", 9), JSON_OK, "overwrite leaf");
-    out = json::json_encode(json::json_root(&t));
-    tp.check_true(eq(out, "{\"a\":9,\"b\":{\"c\":2,\"d\":{\"e\":3}}}"), "overwrite keeps order");
+    {
+        JsonTree t = {};
+        rc = dec("{\"a\":1}", &t);
+        tp.check_eq_int(rc, JSON_OK, "decode scalar fixture");
+        tp.check_eq_int(set_int(&t, "a.b", 1), JSON_ERR_TYPE, "scalar intermediate is type error");
+        tp.check_eq_int(set_int(&t, "", 1), JSON_ERR_RANGE, "empty path");
+        tp.check_eq_int(set_int(&t, ".a", 1), JSON_ERR_RANGE, "leading dot");
+        tp.check_eq_int(set_int(&t, "a.", 1), JSON_ERR_RANGE, "trailing dot");
+        tp.check_eq_int(set_int(&t, "a..b", 1), JSON_ERR_RANGE, "double dot");
+        out = json::json_encode(json::json_root(&t));
+        tp.check_true(eq(out, "{\"a\":1}"), "rejected paths do not mutate");
+    }
 
-    rc = dec("{\"a\":1}", &t);
-    tp.check_eq_int(set_int(&t, "a.b", 1), JSON_ERR_TYPE, "scalar intermediate is type error");
-    tp.check_eq_int(set_int(&t, "", 1), JSON_ERR_RANGE, "empty path");
-    tp.check_eq_int(set_int(&t, ".a", 1), JSON_ERR_RANGE, "leading dot");
-    tp.check_eq_int(set_int(&t, "a.", 1), JSON_ERR_RANGE, "trailing dot");
-    tp.check_eq_int(set_int(&t, "a..b", 1), JSON_ERR_RANGE, "double dot");
-    out = json::json_encode(json::json_root(&t));
-    tp.check_true(eq(out, "{\"a\":1}"), "rejected paths do not mutate");
-
-    rc = dec("[]", &t);
-    tp.check_eq_int(set_int(&t, "a", 1), JSON_ERR_TYPE, "array root is type error");
+    {
+        JsonTree t = {};
+        rc = dec("[]", &t);
+        tp.check_eq_int(rc, JSON_OK, "decode array");
+        tp.check_eq_int(set_int(&t, "a", 1), JSON_ERR_TYPE, "array root is type error");
+    }
 
     {
         int failed;

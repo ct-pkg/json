@@ -458,6 +458,14 @@ static int json_decode_impl(char *text, int len, JsonTree *out, int strict)
     j1_err_col = 1;
     j1_err_src = text;
     j1_err_len = len;
+    match (out->root) {
+        JsonNode.JNull() => { }
+        JsonNode.JBool(b) => { return JSON_ERR_TYPE; }
+        JsonNode.JNum(lit, kind, i, d) => { return JSON_ERR_TYPE; }
+        JsonNode.JStr(s) => { return JSON_ERR_TYPE; }
+        JsonNode.JArr(items) => { return JSON_ERR_TYPE; }
+        JsonNode.JObj(fields) => { return JSON_ERR_TYPE; }
+    }
     p.src = text;
     p.len = len;
     p.pos = 0;

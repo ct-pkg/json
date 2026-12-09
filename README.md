@@ -76,6 +76,7 @@ String out = json_encode(root);           // 树由 JsonTree 自动释放
 - **数字双轨**：解析来的数字保留原文；程序写入分 int64 / double；非有限实数拒绝。
 - **错误位置按字节**：`json_error_line/column` 是 1-based，列按字节计。
 - **失败不返回部分树**；整棵树随 `JsonTree` 作用域结束释放。
+- **每次 decode 必须传入空 `JsonTree`**；非空树返回 `JSON_ERR_TYPE`，避免覆盖旧根造成泄漏。
 - **BOM 一律拒绝**；默认不校验 UTF-8，严格入口报 `JSON_ERR_UTF8`。
 - **路径写入只支持对象键**：不支持数组段、转义点号；键含 `.` 请用 `set`。
 - **没有流式解析、美化、键排序、JSON Pointer/Patch**。

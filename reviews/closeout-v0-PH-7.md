@@ -94,7 +94,6 @@ ok   g9: 规范锚定 ...
 
 ## 5. 未覆盖
 
-- 本平台 `detect_leaks` 不可用；`leaks --atExit` 抽查：单次 decode/encode/json_set 为 0 leak；
-  同一 `JsonTree` 被反复 decode 覆盖时仍有 Map 头泄漏（编译器未在覆盖时 drop 旧根），已立 JSON-23，
-  作为 post-phase 单独修复，不冒充本 phase 已解决。
+- 本平台 `detect_leaks` 不可用；`leaks --atExit` 抽查：重复 decode 同一树 0 leak
+  （JSON-23 已由“非空树拒绝”修复）。
 - 未做跨平台/CI/fuzz。
