@@ -11,10 +11,12 @@ evidence: CT v0.62.0 复跑 rc=0；`test/j1_roundtrip.ct` 的 chain 断言（提
 
 # JSON-1 三级下标链不可用（临时值接收者限制）
 
-- 归属: **语言层**（上游 ct v0.53.0），不是本包实现问题
-- 优先级: P2（阻塞规范 J11，对应 0.1.1 backlog #3）
-- 影响面: 同一表达式连续展开 3 次及以上用户类型下标；声明初始化与赋值右值都不行
-- 关联: `docs/spec/ct-json-0.1.0.md` §5.1、§四 J11；样例 `docs/snippets/chain3.ct`
+## 台账字段
+
+| 编号 | JSON-1 |
+| 状态 | fixed |
+| 写者角色 | DEV |
+| 落点 | src/json.h.ct |
 
 ## 触发条件
 

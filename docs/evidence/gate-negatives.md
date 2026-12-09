@@ -128,9 +128,9 @@ $ echo $?
 | g1 旧卡版本号 | `PH-1` 的 `version-minor` 由 1 改 2 | 红 | rc=1，提示必须等于 1 |
 | g5 缺红证 / 坏 baseline | 删 `PH3-T1` 行 / 改 `PH4-T1` baseline | 红 | rc=1 |
 
-## 更正（2026-12-02，恢复 `docs/spec/ai-coding-workflow.md`）
+## 更正（2026-12-02，删除旧副本 `docs/spec/ai-coding-workflow.md`）
 
-`7310e4b` 的删除已回退（`e2379de`）。负例基线不再依赖删除仓库文档：`g1` 的 `TBD` 扫描改为先剥掉行内代码与围栏代码块再匹配，恢复文档里的 `` `TBD` `` 引用不算待定标记，裸 `TBD` 仍红。
+旧 1.17 全文副本已按 2.0 模型删除，不再作为负例依赖。`g1` 的 `TBD` 扫描仍先剥掉行内代码与围栏代码块再匹配；裸 `TBD` 负例改在 `docs/requirements.md` 临时注入验证。
 
 ```console
 $ bash tools/negatives/run.sh g1 g5
@@ -149,4 +149,4 @@ $ echo $?
 | 用例 | 注入 | 期望 | 实测 |
 | --- | --- | --- | --- |
 | g1 裸 `TBD` | `docs/requirements.md` 追加 `TBD pending marker` | 红 | rc=1，`found TBD` |
-| g1 行内代码 `TBD` | 恢复的 `ai-coding-workflow.md` 中仅有 `` `TBD` `` | 不红 | `bash tools/check.sh g1` 绿 |
+| g1 行内代码 `TBD` | 旧副本已删除；行内代码剥离由 `docs/requirements.md` 临时夹具验证 | 不红 | `bash tools/check.sh g1` 绿 |

@@ -11,10 +11,12 @@ evidence: 基线 `9783f6e`；`ct build json6.ct` rc=1，`json6.ct:9:18: error: a
 
 # JSON-6 三级写链不可用
 
-- 归属: **语言层**（自定义下标写入要求 lvalue 接收者），不是本包实现问题。
-- 优先级: P2（有逐级落局部变量的绕法）。
-- 影响面: `doc["a"]["b"]["c"] = v`、`doc.get("a").get("b")["c"] = v` 等多级写入。
-- 关联: `docs/spec/ct-json-0.1.0.md` §5.1；`ADR-0007` 的写入口；`JSON-1`（读链已 fixed）。
+## 台账字段
+
+| 编号 | JSON-6 |
+| 状态 | open |
+| 写者角色 | REQ |
+| 落点 | src/json.h.ct |
 
 ## 触发条件
 

@@ -11,10 +11,12 @@ evidence: 基线 `fe6bb5a`；`json_as_double` 对 `1e999` 返回 rc=0、值 inf�
 
 # JSON-10 `json_as_double` 对溢出实数返回 inf 而非 RANGE
 
-- 归属：**本包解码/转换实现**，不是语言层。
-- 优先级：P2（不崩溃，但值与错误承诺不符）。
-- 影响面：任何把超大指数实数读成 double 的调用方；`1e999`、`-1e999`。
-- 关联：R-A-09、[D-005](../docs/decisions/D-005.md)、ACC-09、PH-4。
+## 台账字段
+
+| 编号 | JSON-10 |
+| 状态 | fixed |
+| 写者角色 | DEV |
+| 落点 | src/json.h.ct |
 
 ## 触发条件
 

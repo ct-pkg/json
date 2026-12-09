@@ -11,10 +11,12 @@ evidence: 基线 `dce8ee9`；`bash tools/check.sh g7` rc=1，命中 `tools/negat
 
 # JSON-7 g7 密钥扫描把负例夹具自身当命中
 
-- 归属：**本包门禁夹具**，不是语言层，也不是产品实现。
-- 优先级：P1（基线门禁红；`docs/status.md` 却记 g7「可运行」，属假绿）。
-- 影响面：任何一次 `bash tools/check.sh all` 都会在 g7 失败，与改动内容无关。
-- 关联：`tools/check.sh` g7、`tools/negatives/run.sh`、[docs/evidence/gate-negatives.md](../docs/evidence/gate-negatives.md)。
+## 台账字段
+
+| 编号 | JSON-7 |
+| 状态 | fixed |
+| 写者角色 | DEV |
+| 落点 | tools/check.sh |
 
 ## 触发条件
 

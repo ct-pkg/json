@@ -5,7 +5,7 @@
 - 版本：`0.1.1`（MINOR=1，PATCH=1）
 - tag：`v0.1.1`（annotated，指向本收口提交）
 - 卡片：[docs/phases/PH-1/card.md](../docs/phases/PH-1/card.md)
-- 规范：`AGENTS.md` 生成块 1.15.0 / `docs/spec/ai-coding-workflow.md`
+- 规范：`AGENTS.md` 生成块 1.15.0（历史；现行见 `methodology/` 两份正文）
 
 ## 1. 交付物 × 退出判据
 

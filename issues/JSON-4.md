@@ -1,10 +1,22 @@
+---
+id: JSON-4
+status: reopened
+priority: P0
+owner: 本包（包清单 / 构建路径）
+created: 2026-11-17
+last-touched: 2026-12-02
+block:
+evidence: `ct v1.2.1` 下 `ct get` 后消费方 `ct build` 仍断在 `src/json.h.ct:21`（JSON-15 / JSON-20）；2026-12-02 以 `ct build test/j1_roundtrip.ct -I src` 复现同一 `#include` 错误
+---
+
 # JSON-4 包无法被 `ct get` / `ct install` 消费
 
-- status: **reopened**（原 0.1.1 修复 `1df313b` 只覆盖 vendor 模型；store 模型下于 2026-11-17 重新复现）
-- 归属: **本包清单/构建路径问题**，不是语言层
-- 优先级: P0（阻塞「装完可用」这一唯一验收口径）
-- 影响面: 任何第三方工程按标准包流程装本包后，`import` 无法解析
-- 关联: `ct.pkg`、`docs/spec/ct-json-0.1.0-completion.md` §五、夹具 `test/pkg/consumer.ct`
+## 台账字段
+
+| 编号 | JSON-4 |
+| 状态 | reopened |
+| 写者角色 | REV |
+| 落点 | ct.pkg |
 
 ## 触发条件
 

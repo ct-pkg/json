@@ -11,10 +11,12 @@ evidence: 基线 `fe6bb5a`；`grep -n 'json_error_offset' src/json.h.ct` 无输�
 
 # JSON-11 解析错误只有码，没有 offset/行列
 
-- 归属：**本包解码实现**，不是语言层。
-- 优先级：P2（不阻塞功能；诊断与 R-C-01 的承诺缺失）。
-- 影响面：所有调用 `json_decode` 后需要定位错误的调用方与错误报告。
-- 关联：R-A-01、R-C-01、[D-001](../docs/decisions/D-001.md)、ACC-01/20、PH-5。
+## 台账字段
+
+| 编号 | JSON-11 |
+| 状态 | fixed |
+| 写者角色 | DEV |
+| 落点 | src/json.h.ct |
 
 ## 触发条件
 

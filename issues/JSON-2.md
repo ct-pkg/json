@@ -11,10 +11,12 @@ evidence: CT v0.62.0 复跑 rc=0；`test/j1_roundtrip.ct` 的 method chain 断�
 
 # JSON-2 下标结果或方法结果作接收者不可用
 
-- 归属: **语言层**（上游 ct v0.53.0），不是本包实现问题
-- 优先级: P2（影响可读性；有局部变量绕法）
-- 影响面: `doc["a"].has(k)`、`doc.get("a").get("b")` 等「结果继续调方法」的写法
-- 关联: 规范 §5.1；样例 `docs/snippets/chain3.ct`
+## 台账字段
+
+| 编号 | JSON-2 |
+| 状态 | fixed |
+| 写者角色 | DEV |
+| 落点 | src/json.h.ct |
 
 ## 触发条件
 

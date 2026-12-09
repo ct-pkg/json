@@ -4,17 +4,19 @@ status: open
 priority: P0
 owner: 上游 ct（ctc/L0）+ 本包登记
 created: 2026-11-17
-last-touched: 2026-11-17
+last-touched: 2026-11-22
 block: 上游 ctc（L0）不支持泛型声明；等 ct 修或本包做头文件去泛型重构
 evidence: v0.63.2；`ct get` 后消费方 `ct build main.ct`（`import json;`）→ `src/json.h.ct:86:8: error: expected a field name`，rc=1
 ---
 
 # JSON-15 `ct get` 装完后 `ct build` 仍无法 import：ctc L0 拒绝泛型声明
 
-- 归属：**上游 ct（ctc/L0）**，不是 ct-json 的包清单或路径问题。
-- 优先级：P0（`ct get` 消费链在编译阶段断开；JSON-4 在 store 模型下未真正修复）。
-- 影响面：任何按 `ct get` + `ct build` 消费本包的第三方工程。
-- 关联：`JSON-4`（原「包无法被 `ct get` / `ct install` 消费」）、R-E-01、ACC-33。
+## 台账字段
+
+| 编号 | JSON-15 |
+| 状态 | open |
+| 写者角色 | REQ |
+| 落点 | src/json.h.ct |
 
 ## 触发条件
 
@@ -77,6 +79,27 @@ GitHub 来源同样复现（`ct get https://github.com/ct-pkg/json@0.6.0` 后 `c
 - 影响：`g3`、`g4`（snippets）、`g7`（ASan 构建）与所有消费方 `ct build` 同时红。
 - 需要：恢复到用户所说的 `ct v0.62.0`（或能解析泛型声明的 `ct`），或上游修 ctc；
   在此之前不宣称门禁全绿。
+
+## 追加：v0.88.3 复跑（2026-11-22）
+
+`ct v0.88.3` 下同一条命令仍报同一错误，strict C boundary 未放开：
+
+```console
+$ ct --version
+ct v0.88.3
+$ ct build test/j1_roundtrip.ct -I src -o /tmp/probe-json19/j1
+src/json.h.ct:21:1: error: a strict C boundary forbids '#include'; use .m.ct or <base>.shim.h
+$ echo $?
+1
+```
+
+另：该版本要求环境提供内置层 `lib/std/Vec.h.ct`（`CT_STD_DIR`），缺失时 `Vec` / `Map` 报
+`unresolved generic type`；当时本机 store 只有 `ct/std/0.19.0`，且不含该目录。见 `JSON-19`「P0 探针」。
+
+**包侧正路（2026-11-29）**：不补空 shim，也不把 `#include` 单独搬进 shim。把 `malloc` / `realloc` / `free` /
+`strlen` / 键比较换成 `Vec` / `Map` / `String` 与内建方法；整数文本用 `std::num`，double 文本用
+`std::math::Real.to_str` 与 `std::str::CharStr.parse_real`。这些覆盖后本包没有 C 调用，**不需要 shim**。
+`.m.ct` 不能声明类型或函数，不能当实现容器。依据：`docs/review/ct-1.2-language-assessment.md` §三 #4、§五 #6。
 
 ## 追加：v0.65.1 的 strict C boundary（2026-11-18）
 

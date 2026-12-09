@@ -11,10 +11,12 @@ evidence: 基线 `fe6bb5a`；`set_double(NaN)` 后 `json_encode` 返回 `{"x":na
 
 # JSON-9 NaN 编码输出非法 JSON
 
-- 归属：**本包编码实现**，不是语言层。
-- 优先级：P1（产出非法 JSON，违反 R-B-03 与「能出就能读」）。
-- 影响面：任何用 `set_double` / `set_idx` 写入 NaN 再 `json_encode` 的调用方。
-- 关联：R-B-03、[D-006](../docs/decisions/D-006.md)、ACC-15、PH-5。
+## 台账字段
+
+| 编号 | JSON-9 |
+| 状态 | fixed |
+| 写者角色 | DEV |
+| 落点 | src/json.h.ct |
 
 ## 触发条件
 

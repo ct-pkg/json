@@ -11,10 +11,12 @@ evidence: 基线 `1f0c86b`；克隆里构造合法 phase 收口（`0.1.1`→`0.2
 
 # JSON-8 g8 把 phase 收口的 MINOR 移动当成 fix
 
-- 归属：**本包门禁实现**，不是产品实现、不是语言层。
-- 优先级：P1（每个 phase 收口都会被误判；B 类缺陷不修就无法诚实收口）。
-- 影响面：所有 `PH-<n>` 的收口提交。`g8` 的版本检查只有一条分支：只要 `ct.pkg` 版本变了就要求正文引用 `issues/JSON-<n>.md`，把 V-1 的 phase 收口与 V-3 的 fix 混成同一条规则。
-- 关联：`tools/check.sh` g8、6.7 V-1/V-3/V-5、`docs/phases/PH-1/card.md`（首个收口在 0.1.1 起始位上，未触发此缺陷）。
+## 台账字段
+
+| 编号 | JSON-8 |
+| 状态 | fixed |
+| 写者角色 | DEV |
+| 落点 | tools/check.sh |
 
 ## 触发条件
 

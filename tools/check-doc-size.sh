@@ -3,7 +3,6 @@
 # tools/check-doc-size.sh — DOC-S1/S2/S8 的可复用检查。
 #
 # 单份文档 ≤300 行；AGENTS.md 先剔除生成块（DOC-S8）；主规范全文副本
-# docs/spec/ai-coding-workflow.md 是派生物，与 AGENTS 块同理豁免。
 #
 # License: MIT.
 
@@ -17,7 +16,6 @@ check_file() {
     f="$1"
     [ -f "$f" ] || return 0
     case "$f" in
-        */docs/spec/ai-coding-workflow.md) return 0 ;;
     esac
     files=$((files + 1))
     n="$(wc -l < "$f" | tr -d ' ')"
@@ -44,4 +42,4 @@ while IFS= read -r -d '' f; do
 done < <(find "$pkg/docs" -name '*.md' -print0)
 
 [ "$fail" -eq 0 ] || exit 1
-printf 'ok doc-size (%s files <= 300 lines; AGENTS block and spec copy exempt)\n' "$files"
+printf 'ok doc-size (%s files <= 300 lines; AGENTS controlled section and methodology/ exempt)\n' "$files"

@@ -5,7 +5,8 @@
 | 2026-11-14 | 需求层梳理（不写实现、不建卡、不改 ct-lang） | [docs/requirements.md](requirements.md) |
 | 2026-11-15 | 交付待办登记（包清单 / 构建路径 / import 形态 / 首版发布 / 重构，只登记） | [docs/spec/ct-json-delivery-backlog.md](spec/ct-json-delivery-backlog.md) |
 | 2026-11-15 | 交付待办按真实前置重判（B → A → C，前 3 项可开工） | [docs/spec/ct-json-delivery-backlog.md](spec/ct-json-delivery-backlog.md) |
-| 2026-11-16 | 工程规范 1.15.0 落库（生成块 + 全文副本，`ad5f1dc`） | [AGENTS.md](../AGENTS.md)、[docs/spec/ai-coding-workflow.md](spec/ai-coding-workflow.md) |
+| 2026-11-16 | 工程规范 1.15.0 落库（`ad5f1dc`；历史） | [AGENTS.md](../AGENTS.md) |
+| 2026-11-29 | 工程规范 2.0.0 落库（`methodology/` 两份正文 + `spec.py` 受控小节） | [AGENTS.md](../AGENTS.md)、[engineering.md](../methodology/engineering.md) |
 | 2026-11-16 | phases / decisions / issues 骨架（`3d2f1ef`） | [docs/phases/](phases/README.md)、[docs/decisions/](decisions/README.md)、[issues/README.md](../issues/README.md) |
 | 2026-11-16 | 门禁 g0–g9 接入与负例红证（`59e3803`、`3107b0b`） | [tools/check.sh](../tools/check.sh)、[docs/evidence/gate-negatives.md](evidence/gate-negatives.md) |
 | 2026-11-16 | 立项：PH-1（J1 收口）开卡，PH-2…PH-6 排入 roadmap | [docs/phases/PH-1/card.md](phases/PH-1/card.md)、[docs/planning/roadmap.md](planning/roadmap.md) |
@@ -21,3 +22,20 @@
 | 2026-11-17 | PH-5 收口：NaN、错误偏移/行列、json_message、JSON-13/14；tag `v0.5.0` | [closeout-PH-5.md](../reviews/closeout-PH-5.md)、[error-contract.md](evidence/error-contract.md) |
 | 2026-11-17 | 开卡 PH-6：g4/g5、文档拆分、README、导出面、首版 | [PH-6 卡](phases/PH-6/card.md) |
 | 2026-11-17 | PH-6 收口：g4/g5、文档拆分、README、导出面、全门禁绿；tag `v0.6.0` | [closeout-PH-6.md](../reviews/closeout-PH-6.md)、[release-PH-6.md](evidence/release-PH-6.md) |
+
+## v0-PH-7 派工表（待派工）
+
+- 对话：`[ct-json] v0-PH-7 · ct v1.5.0 ADT 值节点树迁移`
+- phase：`v0-PH-7`
+- 状态：**待派工**（2026-12-09）。前置已解除：JSON-22 已修复，D-008 将 `JsonNode` 改为 ADT；`tasks-sha256` 为 `fa2ba3daf56feaf7ac6feabef4f90397e6f823f7b592fe7f18c0657691356897`（见卡片 §0）。EDITOR 确认后改为「已派工」，**确认前不得开工**。
+- 执行顺序：T1 → T2 → T3 → T4 → T6 → T5a → T5b；T1（`tools/check.sh` + golden）与 T2（`src/json.h.ct`）文件不冲突，可并行起步，其余串行。
+
+| 任务 | 对话 | 角色 | phase |
+| --- | --- | --- | --- |
+| T1 退役 golden 并改写 g3（E-P7-3） | `[ct-json] v0-PH-7 · ct v1.5.0 ADT 值节点树迁移` | DEV | v0-PH-7 |
+| T2 JsonNode 值节点（E-P7-1） | `[ct-json] v0-PH-7 · ct v1.5.0 ADT 值节点树迁移` | DEV | v0-PH-7 |
+| T3 原生 Map/Vec 容器（E-P7-2） | `[ct-json] v0-PH-7 · ct v1.5.0 ADT 值节点树迁移` | DEV | v0-PH-7 |
+| T4 借用句柄与删除 retain/release（E-P7-4） | `[ct-json] v0-PH-7 · ct v1.5.0 ADT 值节点树迁移` | DEV | v0-PH-7 |
+| T6 STD 复用，先红证（E-P7-8） | `[ct-json] v0-PH-7 · ct v1.5.0 ADT 值节点树迁移` | DEV | v0-PH-7 |
+| T5a 导出面与验收映射（E-P7-5） | `[ct-json] v0-PH-7 · ct v1.5.0 ADT 值节点树迁移` | DEV | v0-PH-7 |
+| T5b README 同步树 API（E-P7-5） | `[ct-json] v0-PH-7 · ct v1.5.0 ADT 值节点树迁移` | DEV | v0-PH-7 |

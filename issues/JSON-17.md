@@ -11,10 +11,12 @@ evidence: ct v0.65.1；`ct.pkg` 原 `requires = ct >= 0.53.0`，但 store 模型
 
 # JSON-17 `requires` 下限仍是 0.53.0，与 `ct get` 的 store 模型不符
 
-- 归属：**本包清单**（不是语言层）。
-- 优先级：P1（依赖声明误导；按 v0.53–v0.61 安装的用户没有 `ct get` 的 store 路径）。
-- 影响面：所有按 `requires` 选工具链的消费方与共享包库元数据。
-- 关联：JSON-4、JSON-15、R-E-04；共享包库契约（publisher/ns-root）。
+## 台账字段
+
+| 编号 | JSON-17 |
+| 状态 | fixed |
+| 写者角色 | DEV |
+| 落点 | ct.pkg |
 
 ## 触发条件
 

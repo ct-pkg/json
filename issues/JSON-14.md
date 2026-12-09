@@ -11,10 +11,12 @@ evidence: 基线 `0757aac`；`leaks --atExit /tmp/j5` → 9 leaks / 288 bytes，
 
 # JSON-14 每个对象泄漏 32B Map 头
 
-- 归属：**本包对象创建**（`j1_obj_new`），不是语言层。
-- 优先级：P1（每个 JSON 对象泄漏；ASan `detect_leaks=0` 看不到，只有 `leaks` 能抓）。
-- 影响面：所有对象节点；失败路径与成功路径都泄漏。
-- 关联：R-C-05、R-D-03、G7。
+## 台账字段
+
+| 编号 | JSON-14 |
+| 状态 | fixed |
+| 写者角色 | DEV |
+| 落点 | src/json.h.ct |
 
 ## 触发条件
 

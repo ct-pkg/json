@@ -21,16 +21,18 @@
 
 ### 下一阶段（v0-PH-7 已定稿，待派工）
 
-规范基线已到 **2.0.0**（`g0`/`g9` 绿），工具链已到 **`ct v1.2.2`**。下一步是语法迁移，
-工作、顺序与验收见 [ct12-upgrade-plan.md](ct12-upgrade-plan.md) 与
+规范基线已到 **2.0.0**（`g0`/`g9` 绿），工具链已到 **`ct v1.5.0` + `ct/std 0.28.0`**。下一步是
+值节点重写，工作、顺序与验收见 [ct12-upgrade-plan.md](ct12-upgrade-plan.md) 与
 [ct121-adaptation-plan.md](ct121-adaptation-plan.md)。
 
-**v0-PH-7 卡已按 D-007 定稿，状态 `open`，待 EDITOR 派工**（`docs/phases/v0-PH-7/card.md`）。
+**v0-PH-7 卡已按 D-007 / D-008 定稿，状态 `open`，待 EDITOR 派工**（`docs/phases/v0-PH-7/card.md`）。
 
 - **D-2 已裁**：值节点 + 原生 `Vec`/`Map`/`String`；删除指针/引用计数/C shim；不用 arena。
 - **golden 已裁**：`json.ct` + `json.expected.out` 退役，`g3` 改为 j1 + j3/j4/j5 + perf。
 - **STD 已裁**：整数/浮点文本与解析、UTF-8、字符串工具、测试断言复用 STD；只自建 JSON 语义与树模型。
-- 见 [D-007](../decisions/D-007.md)。REQ 定稿、EDITOR 派工。
+- **上游阻断已解除**：JSON-22 在 1.4.1/1.5.0 下已修复；P-4 b1/b9 复跑 rc=0。节点模型按 D-008
+  改用 `pub enum JsonNode`，避免 D-037 对导出递归泛型字段的拒绝。
+- 见 [D-007](../decisions/D-007.md)、[D-008](../decisions/D-008.md)。REQ 定稿、EDITOR 派工。
 
 ## 门禁接入与决策项归属
 
@@ -66,6 +68,6 @@
 | `char *` 字面量 → `Str` | 键参数易用性（JSON-3 已按诊断分级登记） | `JSON-3` |
 | J4 错误对象 `{code, offset, message}` | 0.1.0 只返回负错误码；`message` 所有权未裁定 | 待开 issue |
 | `Map<String,V>` 键位漏发内建单元 | R-B-06、数据模型方案的 `Map<String,JsonNode>` | `JSON-20` |
-| `ct/std` 的 arena | 0.20.0 在 1.2 默认边界下不可 import；**0.21.0 已解阻**（strict rc=0） | `JSON-21`（待 REV 复核） |
+| `ct/std` 的 arena | 0.20.0 不可 import；0.21.0 曾 rc=0；**0.23.0 在 1.2.2 下仍链接失败**（缺 vtable） | `JSON-21`（待 REQ 关闭） |
 
 > PH-1 只为「三级读链已解」收口；写链、数字下标、属性访问仍按上表登记，不在 PH-1 内绕过或降级。

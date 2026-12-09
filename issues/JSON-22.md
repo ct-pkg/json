@@ -6,7 +6,7 @@ owner: 上游 ct（`.h.ct` 泛型实例发射顺序）
 created: 2026-12-02
 last-touched: 2026-12-02
 block: 等上游 ct 修「用户 struct 泛型字段进 `.h.ct`」的实例发射顺序；复核日期 2026-12-16
-evidence: `ct v1.2.2`；`pub struct Foo4 { int x; }` + `pub struct Holder4 { Vec<Foo4> v; } use Drop;` 经 `ct build` → cc 报 `.ctbuild/f4.h:24:21: field has incomplete type 'struct Vec_Foo4'`，rc=1；同文件改单 `.ct` 单元 rc=0（见「最小复现」）
+evidence: `ct v1.2.2`；`pub struct Holder { Vec<String> v; } use Drop;` 经 `ct build` → cc 报 `field has incomplete type 'struct Vec_String'`，rc=1；`Vec<Foo4>`、`Map<String,Foo>`、`Map<String,Foo *>` 同样失败；`Vec<int>` / `Map<int,int>` / `Vec<Foo *>` 通过。同文件改单 `.ct` 单元 rc=0。提案见 `docs/proposals/2026-12-02-ct-lang-exported-generic-field-order.md`
 ---
 
 # JSON-22 用户 struct 作 `Vec`/`Map` 值字段进 `.h.ct` 时，实例结构晚于使用点发射
@@ -83,7 +83,7 @@ rc=1
 对照（通过）：
 
 - `pub struct Foo2 { Vec<Foo2 *> v; } use Drop;`（只有指针 `Vec`，无 `Map`）→ rc=0；
-- `pub struct Holder { Vec<String> v; } use Drop;` → rc=0（`Vec<String>` 已在 core 预实例化）；
+- `pub struct Holder { Vec<String> v; } use Drop;` → **rc=1**（`Vec_String` 未在 `Vec.h` 完整定义；2026-12-02 复核，旧记录误写为通过）；
 - `Map<char *, UserStruct *>` 按 ct 侧能力文档 `j14b` 可过，但本包要求 `String` 键（UTF-8 + 内嵌 NUL），不适用。
 
 ## 根因
@@ -91,6 +91,8 @@ rc=1
 生成头 `f4.h` 需要完整布局才能声明字段，但新泛型实例的 C struct 定义被发射在 `f4.c` 中 `#include "f4.h"` 之后；头里只有 `struct Vec_Foo4;` 前向声明。单 `.ct` 单元没有「先 include 头、后发实例」的切分，所以能过。
 
 ct 侧能力文档已把「树类型进 `.h.ct`」列为 `j2` 同根因失败，并给过「元素改指针」的临时绕法；但实测 `Map<String, 指针>` 仍因 `MapEntry` 按值进头而失败，只有 `Map<char *, T *>` 可用。
+
+2026-12-02 复核进一步确认：根因**不限于用户 struct**。`Vec<String>`、`Map<String,int>` 这类未预实例化的组合同样失败；`Vec<int>` / `Map<int,int>` / `Vec<T *>` 通过，是因为它们的完整实例定义已在生成的 `Vec.h` 中。缺陷是「导出头使用新实例，但实例定义在 `.c` 的 include 之后才发射」。详细证据与最小复现见 `docs/proposals/2026-12-02-ct-lang-exported-generic-field-order.md`。
 
 ## 对 PH-7 T2 的影响
 

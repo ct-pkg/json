@@ -11,10 +11,12 @@ evidence: v0.63.2；全新 HOME 下 `ct get https://github.com/ct-pkg/json` 落�
 
 # JSON-16 `ct get <GitHub URL>` 默认取最低 tag（应为最新）
 
-- 归属：**上游 ct（`ct get` 的默认版本解析）**。
-- 优先级：P1（按 README 的默认命令装到最旧版本，文档与行为不一致）。
-- 影响面：任何不写 `@<version>` 的 GitHub 消费方。
-- 关联：JSON-15、README「安装」。
+## 台账字段
+
+| 编号 | JSON-16 |
+| 状态 | open |
+| 写者角色 | REQ |
+| 落点 | README.md |
 
 ## 触发条件
 

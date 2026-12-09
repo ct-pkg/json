@@ -5,12 +5,12 @@
 - 本项目只能加严；放宽必须写 `deviation:` 并由用户签字（日期 + 理由）。
 - 受控小节由 `python3 spec.py stamp --root .` 写入，不得手改小节内任何字符；一致性用 `verify` 校验。
 
-<!-- spec:begin version=2.0.0 sha256=3cdb32f1b53b73ba -->
+<!-- spec:begin version=2.0.0 sha256=e7fd96c8f2aaf0c0 -->
 | 字段 | 值 |
 | --- | --- |
 | 采用版本 | `2.0.0` |
-| 工程份指纹 | `sha256:3cdb32f1b53b73baf612391882311b89c9fbdaef3c739f149d6dd865f32d7d21` |
-| AI 份指纹 | `sha256:220081c8a48c2e02a971a65e76fb8f8ddd8b0cc6a0e5d8dc2af21509b1b6ed5e` |
+| 工程份指纹 | `sha256:e7fd96c8f2aaf0c0f8bb278f472bc3268625136fe29ba7f213e4b079f14ef666` |
+| AI 份指纹 | `sha256:76e5ed80a848908c05166a09c6dddadb380550622ab8e018fc6fd48fbee2b15b` |
 | 工程份路径 | `methodology/engineering.md` |
 | AI 份路径 | `methodology/ai-engineering.md` |
 | 项目专属要求 | `只用 ct v1.2.2 原生特性；STD 已有能力必须复用（num/math/utf8/CharStr），不自造；禁止旧写法、兼容层与 workaround` |

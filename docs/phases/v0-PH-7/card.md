@@ -34,8 +34,9 @@
 
 ### 2.1 做什么
 
-- `JsonNode` 改为带 tag 的值结构体：`String s` / `String lit` / `Vec<JsonNode> arr` /
-  `Map<String, JsonNode> obj` / 数值字段，`use Drop` 级联释放。
+- `JsonNode` 改为 `pub enum` ADT：`JNull` / `JBool` / `JNum` / `JStr` / `JArr` / `JObj`；
+  数组/对象分别持有 `Vec<JsonNode>` / `Map<String, JsonNode>`；`JsonTree` 为持有根 `JsonNode`
+  的 `use Drop` 值结构体。现有代码按 ADT/match 重写，不保留结构体兼容层（D-008）。
 - 删除 `union JsonValue` 与 `JsonNode.refs`；删除 `JsonObj` / `JsonArr` 的
   `len/cap/keys/vals/index` 与两个 `impl Drop`。
 - `JsonRef` 改为借用句柄（指向树内 `JsonNode`）；树根由 `JsonTree` 拥有；
@@ -103,8 +104,10 @@
 
 ## 7. 依赖
 
-- 已裁：D-007（值节点、golden 退役、无 shim/arena/workaround）。
-- 已具备：`ct v1.2.2` + `ct/std 0.22.1`；`Vec<Node>` / `Map<String,Node>` / `String` 字段 / `use Drop` 探针 rc=0。
+- 已裁：D-007（值节点、golden 退役、无 shim/arena/workaround）；D-008（`JsonNode` 用 ADT、`JsonTree` 持根值）。
+- 已具备：`ct v1.5.0` + `ct/std 0.28.0`；`Vec<Node>` / `Map<String,Node>` / ADT / `use Drop` 跨单元探针 rc=0。
+- 已解除：**JSON-22**（1.4.1/1.5.0 下导出泛型字段可构建；P-4 b1/b9 复跑 rc=0）。T2 不再按
+  `blocked-by: JSON-22` 停红；节点模型按 D-008 用 `pub enum`，避免 D-037 对导出递归泛型字段的拒绝。
 - 上游：JSON-20 仍 open；本卡不依赖“键位-only”单元，若出现 `Map<String,JsonNode>` 编译失败，
   按 `blocked-by: JSON-20` 停在红证，不用绕行。
 - **Map 预检（2026-12-02，`ct v1.2.2`）**：最小片段 `/tmp/ph7-map-probe/probe.ct` 覆盖
@@ -121,8 +124,8 @@
   $ ./probe
   run rc=0
   ```
-- 1.2.2 复核：1.2.1 的迁移前提不变；`std 0.22.1` 的 arena 在 1.2.2 下仍链接失败，但本卡不采用。
-- STD 路线核对：`std/0.22.1` 的 backlog 仍写 `parse_*` 未实现，但 1.2.1 core `CharStr` 已有
+- 1.5.0 复核：1.2.2 的迁移前提不变；`std 0.28.0` 在 1.5.0 下可构建；arena 仍不采用。
+- STD 路线核对：`std/0.28.0` 的 backlog 仍写 `parse_*` 未实现，但 1.5.0 core `CharStr` 已有
   `parse_long_long` / `parse_real`，按 core 使用；`std::string` 不新建、`arena` 已关闭，不等待。
 
 ## 8. 已知风险
@@ -132,6 +135,8 @@
 - 公开面删除 `retain/release/free` 与 `JsonObj/JsonArr`，会影响 41 个符号的清单与验收映射。
 - `use Drop` 的级联释放需在 ASan/LSan 可用环境复核；本平台 LSan 缺口另记。
 - `std::utf8` 的 `char *` 入口没有长度参数；含内嵌 NUL 时以 `String.len` 为界逐码点 `decode`，不自写状态机。
+- `JsonRef` 是借用指针；`Vec.push` / `Map.put` realloc 后旧引用悬空。T4 前必须裁定“写后失效”规则，
+  或改为值拷贝/路径定位；T2/T3 不得依赖跨 mutation 的旧引用。
 
 ## 9. 收口动作
 

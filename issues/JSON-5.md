@@ -11,10 +11,12 @@ evidence: 基线 `9783f6e`；`ct build json5_arg.ct` rc=1，`json5_arg.ct:9:1: e
 
 # JSON-5 链式结果不能作函数实参 / 条件 / 字段
 
-- 归属: **语言层**（CT v0.62.0 仍未放开），不是本包实现问题。
-- 优先级: P2（有局部变量绕法；影响可读性）。
-- 影响面: `take(doc["a"]["b"])`、`doc["a"]["b"]["c"].p != 0` 等把链式结果放到实参位或 rvalue 取字段的写法。
-- 关联: `docs/spec/ct-json-0.1.0.md` §5.1；`JSON-1`（三级读链，已 fixed）。
+## 台账字段
+
+| 编号 | JSON-5 |
+| 状态 | open |
+| 写者角色 | REQ |
+| 落点 | src/json.h.ct |
 
 ## 触发条件
 
