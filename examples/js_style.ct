@@ -1,0 +1,45 @@
+/*
+ * js_style: the closest Ct v1.5.0 gets to JavaScript-style access.
+ *
+ *   doc["user"]              string-key subscript
+ *   user["name"]             second subscript on a bound handle
+ *   tags.get_idx(0)          array element
+ *
+ * Ct v1.5.0 does NOT support `doc.user` (property protocol) or
+ * `doc["items"][0]` (numeric subscript); those are language gaps, not
+ * missing samples. See ADR-0007 / issues/JSON-5.md.
+ */
+import json;
+import std::io::Stdout;
+
+int main(void)
+{
+    JsonTree t = {};
+    char *text = "{\"user\":{\"name\":\"ct\",\"tags\":[\"json\",\"ct\"]},\"server\":{\"port\":8080}}";
+    if (json::json_decode(text, Str::from_char_str(text).len, &t) != JSON_OK) return 1;
+
+    JsonRef doc = json::json_root(&t);
+
+    /* JS: const user = doc["user"]; */
+    JsonRef user = doc["user"];
+
+    /* JS: doc["user"]["name"] — Ct needs the result bound first. */
+    String name = json::json_as_str(user["name"]);
+    std::io::Stdout.write_line(name.cstr());
+
+    /* JS: doc["user"]["tags"][0] — array access is get_idx, not v[0]. */
+    JsonRef tags = user["tags"];
+    JsonRef first = tags.get_idx(0);
+    String tag = json::json_as_str(first);
+    std::io::Stdout.write_line(tag.cstr());
+
+    /* JS: doc["server"]["port"] — Ct needs each subscript result bound. */
+    JsonRef server = doc["server"];
+    JsonRef port_ref = server["port"];
+    long long port = 0;
+    if (json::json_as_int(port_ref, &port) != JSON_OK) return 2;
+    char buf[32];
+    port.to_str(buf, 32);
+    std::io::Stdout.write_line(buf);
+    return 0;
+}

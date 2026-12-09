@@ -49,7 +49,7 @@ if (json_set(root, Str::from_char_str("a.b.c"), json_node(json_root(&value))) !=
 String out = json_encode(root);           // 树由 JsonTree 自动释放
 ```
 
-完整可运行文件：[examples/](examples/README.md)（读、写、路径写入、错误）与 [docs/snippets/](docs/snippets/README.md)。
+完整可运行文件：[examples/](examples/README.md)（读、写、路径写入、错误、JS 风格下标）与 [docs/snippets/](docs/snippets/README.md)。
 
 ## API 索引
 
